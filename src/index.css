@@ -1,1 +1,39 @@
-@import "tailwindcss";
+:root {
+  font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #202a39;
+  background: #f7f8fa;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --ink: #202a39;
+  --muted: #687384;
+  --primary: #365b91;
+  --primary-hover: #294b7c;
+  --primary-outline: #91a8cb;
+  --primary-container: #e8eef7;
+  --surface: #fff;
+  --surface-variant: #f2f4f7;
+  --outline: #e2e6ec;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+::selection {
+  background: #d7e2f2;
+  color: #202a39;
+}

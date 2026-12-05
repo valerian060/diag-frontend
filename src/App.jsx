@@ -1,76 +1,176 @@
-import React, { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 
 const DOMAINS = [
-  { id: 'reverse_osmosis', name: 'Water Purifier Triage', icon: '🚰', desc: 'Identify leaks, flow errors, and component status.' },
-  { id: 'pc_hardware', name: 'PC Builder Helpdesk', icon: '🖥️', desc: 'Troubleshoot boot failures, post errors, and hardware conflicts.' },
-  { id: 'automotive', name: 'Engine Bay Triage', icon: '🚘', desc: 'Map system symptoms to component-specific manual steps.' }
+  {
+    id: 'reverse_osmosis',
+    name: 'Water purifiers',
+    detail: 'Leaks, low flow, and filter or pump issues',
+    icon: 'water',
+  },
+  {
+    id: 'pc_hardware',
+    name: 'Computer hardware',
+    detail: 'Boot problems, component checks, and error codes',
+    icon: 'computer',
+  },
+  {
+    id: 'automotive',
+    name: 'Vehicles',
+    detail: 'Engine symptoms and under-the-hood checks',
+    icon: 'vehicle',
+  },
 ];
 
-const AttachIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>;
-const SendIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4Z"/></svg>;
-const ChangeIcon = () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>;
+function BrandMark() {
+  return (
+    <span className="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M14.4 6.1a5 5 0 0 0-6.5 6.5L3.7 16.8a2.1 2.1 0 0 0 3 3l4.2-4.2a5 5 0 0 0 6.5-6.5l-3.1 3.1-3.3-3.3 3.4-2.8Z" />
+      </svg>
+    </span>
+  );
+}
+
+function DomainIcon({ name }) {
+  if (name === 'water') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3.5S6.5 10 6.5 14.2a5.5 5.5 0 1 0 11 0C17.5 10 12 3.5 12 3.5Z" />
+        <path d="M9.5 15.2a2.5 2.5 0 0 0 2.5 2.5" />
+      </svg>
+    );
+  }
+  if (name === 'computer') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3.5" y="4.5" width="17" height="12" rx="1.5" />
+        <path d="M8 20h8M12 16.5V20" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="m5 11 1.6-4.1A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.4L19 11" />
+      <path d="M4 11h16l1 2v5H3v-5l1-2ZM6 18v1.5M18 18v1.5M6.5 14.5h.01M17.5 14.5h.01" />
+    </svg>
+  );
+}
+
+function PaperclipIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="m21 11.5-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.8-8.8a3.7 3.7 0 0 1 5.2 5.2l-8.8 8.8a1.8 1.8 0 0 1-2.6-2.6l8.2-8.2" />
+    </svg>
+  );
+}
+
+function SendIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="m21 3-7.2 18-3.6-7.2L3 10.2 21 3Z" />
+      <path d="M10.2 13.8 15 9" />
+    </svg>
+  );
+}
+
+function ArrowIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+function BackIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M19 12H5m6 6-6-6 6-6" />
+    </svg>
+  );
+}
 
 export default function App() {
+  const [hasEntered, setHasEntered] = useState(false);
   const [activeDomain, setActiveDomain] = useState(null);
   const [messages, setMessages] = useState([]);
-  const [inputText, setInputText] = useState("");
+  const [inputText, setInputText] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
+  const imagePreviewUrls = useRef(new Set());
 
+  useEffect(() => () => {
+    imagePreviewUrls.current.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
+
+  const activeDomainInfo = DOMAINS.find((domain) => domain.id === activeDomain);
   const isChatView = activeDomain !== null;
 
   const handleSelectDomain = (domainId) => {
+    const domain = DOMAINS.find((item) => item.id === domainId);
     setActiveDomain(domainId);
     setMessages([
-      { role: 'assistant', content: `The diagnostic environment for **${domainId.replace('_', ' ').toUpperCase()}** is now active. Please upload a clear photo of the hardware area or describe the exact symptom below.` }
+      {
+        role: 'assistant',
+        content: `Let's take a closer look at your **${domain.name.toLowerCase()}**. Describe what you noticed, or attach a clear photo to help explain the issue.`,
+      },
     ]);
   };
 
- const handleSend = async () => {
-    const currentInput = inputText;
-  setMessages(prev => [...prev, { role: 'user', content: currentInput }]);
-  setInputText("");
-  setIsUploading(true);
+  const handleSend = async () => {
+    const currentInput = inputText.trim();
+    if ((!currentInput && !selectedFile) || isUploading) return;
 
-  const payload = new FormData();
-  payload.append("query", currentInput);
-  payload.append("domain", activeDomain);
-  payload.append("uuid", "user-session-001");
-  if (selectedFile) {
-    payload.append("image", selectedFile); // The binary file
-  }
-  if (!inputText.trim() && !selectedFile) return;
+    const attachment = selectedFile;
+    setMessages((previous) => [
+      ...previous,
+      {
+        role: 'user',
+        content: currentInput,
+        imageUrl: attachment?.previewUrl,
+        imageName: attachment?.file.name,
+      },
+    ]);
+    setInputText('');
+    setSelectedFile(null);
+    setIsUploading(true);
+
+    const payload = new FormData();
+    payload.append('query', currentInput);
+    payload.append('domain', activeDomain);
+    payload.append('uuid', 'user-session-001');
+    if (attachment) {
+      payload.append('image', attachment.file);
+    }
+
     try {
-          const response = await fetch("http://127.0.0.1:8000/api/query", {
-      method: "POST",
-      body: payload, // No "Content-Type" header; browser sets this automatically with boundary
-        });
-      setMessages(prev => [...prev, {content: "" }]);
+      const response = await fetch('http://127.0.0.1:8000/api/query', {
+        method: 'POST',
+        body: payload,
+      });
+      setMessages((previous) => [...previous, { role: 'assistant', content: '' }]);
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
-      let accumulatedContent = ""; // Local variable for the current message stream
+      let accumulatedContent = '';
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
 
         const chunk = decoder.decode(value, { stream: true });
-        const lines = chunk.split("\n\n");
+        const lines = chunk.split('\n\n');
 
         for (const line of lines) {
-          if (line.startsWith("data: ")) {
-            const data = JSON.parse(line.replace("data: ", ""));
+          if (line.startsWith('data: ')) {
+            const data = JSON.parse(line.replace('data: ', ''));
             if (data.type === 'token') {
               accumulatedContent += data.content;
-              
-              // ATOMIC UPDATE: Directly update the last message in state
-              setMessages(prev => {
-                const updated = [...prev];
-                updated[updated.length - 1] = { 
-                  ...updated[updated.length - 1], 
-                  content: accumulatedContent 
+              setMessages((previous) => {
+                const updated = [...previous];
+                updated[updated.length - 1] = {
+                  ...updated[updated.length - 1],
+                  content: accumulatedContent,
                 };
                 return updated;
               });
@@ -78,157 +178,228 @@ export default function App() {
           }
         }
       }
-    } catch (e) { console.error(e); } finally { setIsUploading(false); }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleBack = () => {
+    if (isChatView) {
+      setActiveDomain(null);
+      setSelectedFile(null);
+      setMessages([]);
+      setInputText('');
+      return;
+    }
+    setHasEntered(false);
   };
 
   return (
-    // Background updated to a clean, soft Cool Gray (bg-slate-50)
-    <div className="min-h-screen bg-slate-50 text-slate-900 antialiased flex flex-col font-sans">
-      
-      {/* 1. Header (Premium Deep Navy Brand Contrast) */}
-      <header className="sticky top-0 z-10 border-b border-slate-900 bg-slate-950 px-6 py-4 flex justify-between items-center shadow-md">
-        <div className="flex items-center gap-3">
-          <span className="text-xl">🔧</span>
-          <h1 className="text-lg font-bold text-white tracking-tight">
-            Diagnostic <span className="text-blue-400 font-medium">Orchestrator</span>
-          </h1>
+    <div className="app-shell">
+      <header className="app-header">
+        <a
+          className="brand"
+          href="#home"
+          onClick={(event) => {
+            event.preventDefault();
+            setHasEntered(false);
+            setActiveDomain(null);
+            setMessages([]);
+            setSelectedFile(null);
+          }}
+          aria-label="Diagnostic home"
+        >
+          <BrandMark />
+          <span>Fieldnote</span>
+        </a>
+        <div className="header-right">
+          <span className="header-caption">Guided troubleshooting</span>
+          {(hasEntered || isChatView) && (
+            <button className="text-button" type="button" onClick={handleBack}>
+              <BackIcon />
+              <span>{isChatView ? 'All systems' : 'Home'}</span>
+            </button>
+          )}
         </div>
-        {isChatView && (
-          <button 
-            onClick={() => { setActiveDomain(null); setSelectedFile(null); setMessages([]); }} 
-            className="text-[13px] text-slate-300 hover:text-white flex items-center gap-1.5 transition px-3 py-1.5 rounded-xl hover:bg-slate-800 border border-slate-800"
-          >
-            <ChangeIcon /> Change Domain
-          </button>
-        )}
       </header>
 
-      {/* 2. Main Area Grid Canvas */}
-      <main className="flex-1 flex flex-col w-full max-w-7xl mx-auto p-6 md:p-8 justify-center items-center">
-        
-        {!isChatView ? (
-          /* =============================================================== */
-          /* VIEW A: Landing Screen (Navy Headlines + Shadow White Cards)   */
-          /* =============================================================== */
-          <div className="w-full flex-1 flex flex-col items-center justify-center space-y-10 max-w-5xl mx-auto py-8">
-            <div className="text-center space-y-3">
-              <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl text-slate-900">
-                Hey, what are we diagnosing today?
-              </h2>
-              <p className="text-base text-slate-600 max-w-lg mx-auto">
-                Select your specialized environment track below to activate custom vision checkpoints.
+      <main className="page-main">
+        {!hasEntered ? (
+          <section className="intro-layout" aria-labelledby="intro-title">
+            <div className="intro-copy">
+              <p className="eyebrow"><span className="eyebrow-dot" /> A practical place to start</p>
+              <h1 id="intro-title">Understand the issue. Find your next step.</h1>
+              <p className="intro-description">
+                Work through common problems with clear, guided checks for water
+                purifiers, computers, and vehicles.
               </p>
+              <button
+                className="primary-button intro-button"
+                type="button"
+                onClick={() => setHasEntered(true)}
+              >
+                Start a diagnosis
+                <ArrowIcon />
+              </button>
+              <p className="intro-note">No setup needed. Choose a system to begin.</p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
+            <aside className="workflow-card" aria-label="How it works">
+              <div className="workflow-heading">
+                <span className="workflow-icon"><BrandMark /></span>
+                <div>
+                  <p className="workflow-overline">A simple process</p>
+                  <h2>Start with what you know</h2>
+                </div>
+              </div>
+              <ol className="workflow-steps">
+                <li>
+                  <span className="step-number">1</span>
+                  <div><strong>Choose a system</strong><span>Pick the equipment you need help with.</span></div>
+                </li>
+                <li>
+                  <span className="step-number">2</span>
+                  <div><strong>Describe the symptoms</strong><span>Add a photo if it helps show the problem.</span></div>
+                </li>
+                <li>
+                  <span className="step-number">3</span>
+                  <div><strong>Review practical checks</strong><span>Work through the next steps at your pace.</span></div>
+                </li>
+              </ol>
+              <div className="workflow-footnote">
+                <span className="info-icon" aria-hidden="true">i</span>
+                <span>For safety-critical problems, contact a qualified professional.</span>
+              </div>
+            </aside>
+          </section>
+        ) : !isChatView ? (
+          <section className="systems-section" aria-labelledby="systems-title">
+            <div className="section-heading">
+              <p className="eyebrow">Choose a system</p>
+              <h1 id="systems-title">What needs a closer look?</h1>
+              <p>Select the area that best matches the problem.</p>
+            </div>
+            <div className="domain-grid">
               {DOMAINS.map((domain) => (
-                <button 
+                <button
+                  className="domain-card"
                   key={domain.id}
+                  type="button"
                   onClick={() => handleSelectDomain(domain.id)}
-                  // Crisp white cards floating on the cool gray canvas with subtle deep blue highlights
-                  className="bg-white border border-slate-200/60 p-6 rounded-2xl text-left transition-all duration-300 shadow-sm hover:shadow-xl hover:border-blue-400 group flex flex-col justify-between min-h-[220px]"
                 >
-                  <div>
-                    <span className="text-4xl block mb-4 transition-transform duration-300 group-hover:scale-105">{domain.icon}</span>
-                    <h3 className="text-lg font-bold text-slate-900 mb-2 tracking-tight">
-                      {domain.name}
-                    </h3>
-                    <p className="text-xs text-slate-600 leading-relaxed">
-                      {domain.desc}
-                    </p>
-                  </div>
-                  <span className="text-xs font-semibold text-blue-600 mt-4 group-hover:text-blue-700 inline-flex items-center gap-1">
-                    Initialize System Track →
+                  <span className="domain-icon"><DomainIcon name={domain.icon} /></span>
+                  <span className="domain-card-copy">
+                    <strong>{domain.name}</strong>
+                    <span>{domain.detail}</span>
                   </span>
+                  <span className="card-arrow"><ArrowIcon /></span>
                 </button>
               ))}
             </div>
-          </div>
+          </section>
         ) : (
-          /* =============================================================== */
-          /* VIEW B: Structured Chat Container                             */
-          /* =============================================================== */
-          <div className="w-full max-w-3xl flex-1 mx-auto bg-white border border-slate-200 rounded-2xl flex flex-col overflow-hidden h-[70vh] shadow-lg">
-            
-            {/* Active Pipeline Header Bar */}
-            <div className="bg-slate-950 border-b border-slate-900 px-5 py-3 flex items-center justify-between text-xs text-slate-400 font-medium">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]" />
-                <span>Target Node: <strong className="text-slate-200 tracking-wider">{activeDomain.toUpperCase()}</strong></span>
+          <section className="chat-section" aria-label={`${activeDomainInfo.name} diagnosis`}>
+            <div className="chat-heading">
+              <div className="chat-title">
+                <span className="domain-icon"><DomainIcon name={activeDomainInfo.icon} /></span>
+                <div>
+                  <p className="eyebrow">Diagnosis</p>
+                  <h1>{activeDomainInfo.name}</h1>
+                </div>
               </div>
-              {selectedFile && <span className="text-blue-400 font-medium">📷 Image Bound</span>}
+              <span className="conversation-label">Conversation</span>
             </div>
 
-            {/* Chat Conversation Stream */}
-            <div className="flex-1 p-6 overflow-y-auto space-y-6 bg-slate-50/50">
-              {messages.map((msg, index) => (
-                <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`rounded-2xl px-5 py-3 text-[14px] leading-relaxed max-w-[85%] shadow-sm border ${
-                              msg.role === 'user' 
-                              ? 'bg-blue-50 border-blue-100 text-blue-950 rounded-br-none' 
-                              : 'bg-white border-slate-200 text-slate-900 rounded-bl-none'}`}>
-                            <ReactMarkdown>
-                              {msg.content}
-                            </ReactMarkdown>
-                          </div>
+            <div className="conversation" aria-live="polite">
+              {messages.map((message, index) => (
+                <div className={`message-row ${message.role === 'user' ? 'message-user' : ''}`} key={index}>
+                  {message.role !== 'user' && <BrandMark />}
+                  <div className="message-bubble">
+                    {message.content && <ReactMarkdown>{message.content}</ReactMarkdown>}
+                    {message.imageUrl && (
+                      <img
+                        className="message-image"
+                        src={message.imageUrl}
+                        alt={`Attached image: ${message.imageName}`}
+                      />
+                    )}
+                  </div>
                 </div>
               ))}
               {isUploading && (
-                <div className="flex justify-start">
-                  <div className="bg-white text-slate-500 rounded-2xl rounded-bl-none px-5 py-3 text-[13px] border border-slate-200 flex items-center gap-2 shadow-sm">
-                    <span className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulseDelay1"/>
-                    <span className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulseDelay2"/>
-                    <span className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulseDelay3"/>
-                    Thinking...
+                <div className="message-row">
+                  <BrandMark />
+                  <div className="message-bubble loading-message">
+                    <span className="loading-dots" aria-hidden="true"><i /><i /><i /></span>
+                    Checking the details…
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Sticky Input Bar */}
-            <div className="p-4 border-t border-slate-200 bg-white">
-              <div className="bg-slate-50 border border-slate-200 rounded-xl flex items-center gap-2 px-3 py-2 focus-within:ring-2 focus-within:ring-blue-100 focus-within:border-blue-400 transition-all">
-                
-                <label className="cursor-pointer text-slate-500 hover:text-blue-600 p-2 rounded-lg transition-all flex items-center justify-center hover:bg-slate-200/50 active:scale-95">
-                  <AttachIcon />
-                  <input 
-                    type="file" 
-                    accept="image/*" 
-                    className="hidden" 
-                    onChange={(e) => setSelectedFile(e.target.files[0])} 
+            <div className="composer-wrap">
+              {selectedFile && (
+                <div className="file-chip">
+                  <img src={selectedFile.previewUrl} alt="" aria-hidden="true" />
+                  <span>{selectedFile.file.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedFile(null)}
+                    disabled={isUploading}
+                    aria-label="Remove attached image"
+                  >
+                    ×
+                  </button>
+                </div>
+              )}
+              <div className="composer">
+                <label className="icon-button attach-button" aria-label="Attach an image">
+                  <PaperclipIcon />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(event) => {
+                      const file = event.currentTarget.files?.[0];
+                      event.currentTarget.value = '';
+                      if (!file) return;
+
+                      const previewUrl = URL.createObjectURL(file);
+                      imagePreviewUrls.current.add(previewUrl);
+                      setSelectedFile({ file, previewUrl });
+                    }}
                     disabled={isUploading}
                   />
                 </label>
-
-                <input 
-                  type="text" 
-                  placeholder={`Report a specific issue with ${activeDomain.replace('_', ' ')}...`}
-                  className="flex-1 bg-transparent px-1 py-1 text-[14px] focus:outline-none text-slate-900 placeholder:text-slate-400"
+                <input
+                  type="text"
+                  placeholder="Describe what you noticed…"
                   value={inputText}
-                  onChange={(e) => setInputText(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && !isUploading && handleSend()}
+                  onChange={(event) => setInputText(event.target.value)}
+                  onKeyDown={(event) => event.key === 'Enter' && handleSend()}
                   disabled={isUploading}
+                  aria-label="Describe the issue"
                 />
-                
-                <button 
+                <button
+                  className="send-button"
+                  type="button"
                   onClick={handleSend}
                   disabled={isUploading || (!inputText.trim() && !selectedFile)}
-                  className="bg-slate-950 hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 text-white p-2 rounded-xl transition-all flex items-center justify-center"
+                  aria-label="Send message"
                 >
                   <SendIcon />
                 </button>
               </div>
+              <p className="composer-note">Avoid sharing personal or sensitive information.</p>
             </div>
-          </div>
+          </section>
         )}
       </main>
-
-      <style>{`
-        @keyframes pulseDelay { 0%, 80%, 100% { opacity: 0; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
-        .animate-pulseDelay1 { animation: pulseDelay 1.4s infinite ease-in-out -0.32s; }
-        .animate-pulseDelay2 { animation: pulseDelay 1.4s infinite ease-in-out -0.16s; }
-        .animate-pulseDelay3 { animation: pulseDelay 1.4s infinite ease-in-out; }
-      `}</style>
+      <footer className="app-footer">
+        <span>Fieldnote</span>
+        <span>Practical guidance, one step at a time.</span>
+      </footer>
     </div>
   );
 }
