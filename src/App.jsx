@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import diagnosticWiki from './diagnostic-system-wiki.md?raw';
+import { readErrorMessage, readSseStream } from './sse.js';
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
@@ -228,43 +229,64 @@ export default function App() {
       payload.append('image', attachment.file);
     }
 
+    let accumulatedContent = '';
+    let assistantMessageAdded = false;
+
+    const upsertAssistantMessage = (content) => {
+      if (!assistantMessageAdded) {
+        assistantMessageAdded = true;
+        setMessages((previous) => [...previous, { role: 'assistant', content }]);
+        return;
+      }
+
+      setMessages((previous) => {
+        const updated = [...previous];
+        updated[updated.length - 1] = {
+          ...updated[updated.length - 1],
+          content,
+        };
+        return updated;
+      });
+    };
+
     try {
       const response = await fetch(`${API_BASE_URL}/api/query`, {
         method: 'POST',
         body: payload,
       });
-      setMessages((previous) => [...previous, { role: 'assistant', content: '' }]);
 
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let accumulatedContent = '';
+      if (!response.ok) {
+        throw new Error(await readErrorMessage(response));
+      }
 
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
+      if (!response.body) {
+        throw new Error('Streaming response body is unavailable.');
+      }
 
-        const chunk = decoder.decode(value, { stream: true });
-        const lines = chunk.split('\n\n');
-
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            const data = JSON.parse(line.replace('data: ', ''));
-            if (data.type === 'token') {
-              accumulatedContent += data.content;
-              setMessages((previous) => {
-                const updated = [...previous];
-                updated[updated.length - 1] = {
-                  ...updated[updated.length - 1],
-                  content: accumulatedContent,
-                };
-                return updated;
-              });
-            }
-          }
+      await readSseStream(response.body, (data) => {
+        if (data.type === 'token' && typeof data.content === 'string') {
+          accumulatedContent += data.content;
+          upsertAssistantMessage(accumulatedContent);
+        } else if (data.type === 'error') {
+          throw new Error(data.content || data.message || 'Unable to process this request.');
         }
+      });
+
+      if (!accumulatedContent.trim()) {
+        upsertAssistantMessage(
+          'No response was received. Please try again or add a short description of the issue.',
+        );
       }
     } catch (error) {
       console.error(error);
+      const errorMessage = error instanceof Error && error.message
+        ? error.message
+        : 'Something went wrong while contacting the diagnostic service.';
+      upsertAssistantMessage(
+        accumulatedContent.trim()
+          ? `${accumulatedContent}\n\n_Error: ${errorMessage}_`
+          : `Sorry, I couldn't complete that request: ${errorMessage}`,
+      );
     } finally {
       setIsUploading(false);
     }
