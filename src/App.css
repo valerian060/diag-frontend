@@ -1622,3 +1622,512 @@ a:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+.app-shell {
+  isolation: auto;
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.app-shell::before,
+.app-shell::after {
+  display: none;
+}
+
+.app-header,
+.app-footer {
+  border-color: var(--outline);
+  background: var(--canvas);
+  backdrop-filter: none;
+}
+
+.brand {
+  font-size: 18px;
+  letter-spacing: -0.025em;
+}
+
+.brand-mark,
+.domain-icon {
+  border-radius: 4px;
+  background: var(--primary-container);
+  color: var(--primary);
+  box-shadow: none;
+}
+
+.header-caption,
+.service-status,
+.eyebrow,
+.workflow-overline,
+.step-number,
+.principle-number,
+.conversation-label,
+.composer-note {
+  font-family: var(--font-mono);
+}
+
+.header-caption,
+.workflow-overline,
+.principle-number {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.header-caption {
+  font-size: 10px;
+}
+
+.service-status {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.service-status-dot {
+  background: #9c9b91;
+  box-shadow: none;
+}
+
+.service-status-available .service-status-dot {
+  background: #43805b;
+  box-shadow: none;
+}
+
+.service-status-degraded .service-status-dot,
+.service-status-unavailable .service-status-dot {
+  background: #ae583d;
+  box-shadow: none;
+}
+
+.eyebrow,
+.principle-number {
+  color: var(--primary);
+}
+
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  box-shadow: none;
+}
+
+.text-button {
+  border-color: transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.text-button:hover {
+  border-color: var(--outline);
+  background: #e9e8e2;
+}
+
+.primary-button,
+.send-button {
+  border-radius: 3px;
+  background: var(--primary);
+  box-shadow: none;
+}
+
+.primary-button:hover,
+.send-button:hover:not(:disabled) {
+  background: var(--primary-hover);
+  box-shadow: none;
+}
+
+.intro-copy h1,
+.section-heading h1,
+.about-hero h1,
+.wiki-content h1,
+.wiki-content h2,
+.wiki-content h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.intro-copy h1,
+.section-heading h1,
+.about-hero h1 {
+  background: none;
+  color: var(--ink);
+  -webkit-background-clip: border-box;
+  -webkit-text-fill-color: currentColor;
+}
+
+.intro-copy h1 {
+  font-size: clamp(42px, 5vw, 60px);
+  line-height: 1.06;
+}
+
+.about-hero h1 {
+  font-size: clamp(38px, 5vw, 58px);
+}
+
+.intro-description,
+.about-lede {
+  color: #55574f;
+  line-height: 1.75;
+}
+
+.intro-copy::before,
+.workflow-card::after {
+  display: none;
+}
+
+.workflow-card,
+.wiki-content,
+.about-principle,
+.knowledge-flow,
+.domain-card,
+.chat-section {
+  border: 1px solid var(--outline);
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.workflow-card {
+  padding: 28px;
+}
+
+.step-number {
+  border-radius: 3px;
+  border-color: var(--outline);
+  background: var(--canvas);
+  color: var(--primary);
+}
+
+.workflow-steps li:not(:last-child)::after {
+  background: var(--outline);
+}
+
+.workflow-footnote {
+  border-left: 2px solid var(--primary);
+  border-radius: 0;
+  background: #f1f0eb;
+  color: var(--muted);
+}
+
+.domain-card {
+  min-height: 156px;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.domain-card:hover {
+  transform: none;
+  border-color: #9aab9e;
+  background: #fafaf7;
+  box-shadow: none;
+}
+
+.domain-icon {
+  border: 1px solid #dfe4dc;
+}
+
+.knowledge-flow {
+  background: #fff;
+  box-shadow: none;
+}
+
+.knowledge-flow svg,
+.card-arrow {
+  color: var(--primary);
+}
+
+.approach-note {
+  border: 1px solid var(--outline);
+  border-radius: 4px;
+  background: var(--surface-variant);
+}
+
+.conversation {
+  background: #f7f6f2;
+}
+
+.chat-section {
+  border-radius: 4px;
+}
+
+.chat-heading,
+.composer-wrap {
+  border-color: var(--outline);
+  background: var(--surface);
+}
+
+.message-bubble {
+  border-color: var(--outline);
+  border-radius: 3px 8px 8px;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.message-user .message-bubble {
+  border-color: #d3ded5;
+  border-radius: 8px 3px 8px 8px;
+  background: #e8eee8;
+}
+
+.message-image {
+  border-color: var(--outline);
+}
+
+.composer {
+  border-color: #c8c8bf;
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.composer:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgb(49 93 76 / 12%);
+}
+
+.send-button:disabled {
+  background: #e5e4de;
+  color: #96958c;
+}
+
+.wiki-content pre {
+  border-color: var(--outline);
+  border-radius: 4px;
+  background: #f5f4ef;
+}
+
+.wiki-content pre code,
+.wiki-content code {
+  color: #344d40;
+}
+
+.file-chip {
+  border-color: var(--outline);
+  border-radius: 4px;
+  background: #f1f0eb;
+}
+
+.file-chip img {
+  border-color: var(--outline);
+}
+
+.file-chip button:hover {
+  background: #e5e4de;
+}
+
+.footer-link {
+  color: var(--primary);
+}
+
+.ember-trigger {
+  width: 30px;
+  height: 30px;
+  border-color: #282923;
+  border-radius: 3px;
+  background: #282923;
+  box-shadow: none;
+}
+
+.ember-trigger:hover,
+.ember-trigger[aria-expanded="true"] {
+  border-color: #11120f;
+  box-shadow: none;
+}
+
+.ember-icon {
+  animation: none;
+}
+
+.ember-outer {
+  fill: #fff;
+  filter: none;
+}
+
+.ember-core {
+  fill: #c4c0ad;
+}
+
+.ember-note {
+  border-color: var(--outline);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 5px 16px rgb(34 35 31 / 10%);
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  isolation: isolate;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.app-shell::before,
+.app-shell::after {
+  position: fixed;
+  z-index: -1;
+  display: block;
+  inset: 0;
+  background-repeat: repeat;
+  content: "";
+  pointer-events: none;
+}
+
+.app-shell::before {
+  background-image:
+    radial-gradient(circle, rgb(49 93 76 / 24%) 1px, transparent 1.7px),
+    radial-gradient(circle, rgb(49 93 76 / 16%) 0.8px, transparent 1.5px);
+  background-position: 0 0, 80px 70px;
+  background-size: 180px 180px, 260px 260px;
+  animation: snowfall-near 18s linear infinite;
+  opacity: 0.46;
+}
+
+.app-shell::after {
+  background-image:
+    radial-gradient(circle, rgb(49 93 76 / 18%) 0.8px, transparent 1.5px),
+    radial-gradient(circle, rgb(49 93 76 / 12%) 0.7px, transparent 1.4px);
+  background-position: 21px 5px, 94px 44px;
+  background-size: 100px 100px, 160px 160px;
+  animation: snowfall-far 26s linear infinite;
+  opacity: 0.38;
+}
+
+@keyframes snowfall-near {
+  to {
+    background-position: 0 180px, 80px 330px;
+  }
+}
+
+@keyframes snowfall-far {
+  to {
+    background-position: 21px 105px, 94px 204px;
+  }
+}
+
+.theme-toggle {
+  gap: 7px;
+}
+
+.theme-toggle svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.app-shell[data-theme="dark"] {
+  --ink: #e8e8e1;
+  --muted: #aaa99f;
+  --primary: #a6bda8;
+  --primary-hover: #bdd0bd;
+  --primary-outline: #748a78;
+  --primary-container: #30382f;
+  --surface: #20211d;
+  --surface-variant: #292a25;
+  --outline: #41423b;
+  --signal: #a6bda8;
+  --canvas: #171815;
+  color-scheme: dark;
+}
+
+.app-shell[data-theme="dark"] .text-button:hover {
+  background: #292a25;
+}
+
+.app-shell[data-theme="dark"] .intro-description,
+.app-shell[data-theme="dark"] .about-lede {
+  color: #b8b7ae;
+}
+
+.app-shell[data-theme="dark"] .workflow-footnote {
+  background: #292a25;
+}
+
+.app-shell[data-theme="dark"] .domain-card:hover {
+  border-color: #748a78;
+  background: #252720;
+}
+
+.app-shell[data-theme="dark"] .domain-icon {
+  border-color: #41483f;
+}
+
+.app-shell[data-theme="dark"] .knowledge-flow {
+  background: var(--surface);
+}
+
+.app-shell[data-theme="dark"] .conversation {
+  background: #191a17;
+}
+
+.app-shell[data-theme="dark"] .message-user .message-bubble {
+  border-color: #414b40;
+  background: #2a332a;
+}
+
+.app-shell[data-theme="dark"] .composer:focus-within {
+  box-shadow: 0 0 0 2px rgb(166 189 168 / 16%);
+}
+
+.app-shell[data-theme="dark"] .send-button:disabled {
+  background: #34352f;
+  color: #8d8c83;
+}
+
+.app-shell[data-theme="dark"] .wiki-content pre {
+  background: #1a1b18;
+}
+
+.app-shell[data-theme="dark"] .wiki-content pre code,
+.app-shell[data-theme="dark"] .wiki-content code {
+  color: #c1d3c3;
+}
+
+.app-shell[data-theme="dark"] .file-chip {
+  background: #292a25;
+}
+
+.app-shell[data-theme="dark"] .file-chip button:hover {
+  background: #3a3b34;
+}
+
+.app-shell[data-theme="dark"]::before {
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 76%) 1px, transparent 1.7px),
+    radial-gradient(circle, rgb(228 236 228 / 58%) 0.8px, transparent 1.5px);
+}
+
+.app-shell[data-theme="dark"]::after {
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 65%) 0.8px, transparent 1.5px),
+    radial-gradient(circle, rgb(220 232 224 / 42%) 0.7px, transparent 1.4px);
+}
+
+@media (max-width: 560px) {
+  .theme-toggle span {
+    display: none;
+  }
+
+  .header-right .theme-toggle {
+    width: 38px;
+    justify-content: center;
+    padding: 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell::before,
+  .app-shell::after {
+    display: none;
+    animation: none;
+  }
+}

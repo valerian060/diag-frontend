@@ -115,11 +115,27 @@ function NewSessionIcon() {
   );
 }
 
+function ThemeIcon({ isDark }) {
+  return isDark ? (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="3.5" />
+      <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" />
+    </svg>
+  );
+}
+
 export default function App() {
   const [hasEntered, setHasEntered] = useState(false);
   const [showWiki, setShowWiki] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
   const [showEasterEgg, setShowEasterEgg] = useState(false);
+  const [theme, setTheme] = useState(() => (
+    window.localStorage.getItem('fieldnote-theme') === 'dark' ? 'dark' : 'light'
+  ));
   const [sessionId, setSessionId] = useState(createSessionId);
   const [activeDomain, setActiveDomain] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -128,6 +144,10 @@ export default function App() {
   const [isUploading, setIsUploading] = useState(false);
   const [serviceStatus, setServiceStatus] = useState('checking');
   const imagePreviewUrls = useRef(new Set());
+
+  useEffect(() => {
+    window.localStorage.setItem('fieldnote-theme', theme);
+  }, [theme]);
 
   useEffect(() => {
     let isActive = true;
@@ -266,7 +286,7 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-theme={theme}>
       <header className="app-header">
         <a
           className="brand"
@@ -298,6 +318,16 @@ export default function App() {
             {serviceStatus === 'degraded' && 'Service degraded'}
             {serviceStatus === 'unavailable' && 'Service unavailable'}
           </span>
+          <button
+            className="text-button theme-toggle"
+            type="button"
+            onClick={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            aria-pressed={theme === 'dark'}
+          >
+            <ThemeIcon isDark={theme === 'dark'} />
+            <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
+          </button>
           <button
             className="text-button new-session-button"
             type="button"

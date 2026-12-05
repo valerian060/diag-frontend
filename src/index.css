@@ -1,24 +1,27 @@
 :root {
-  font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: #e8edfb;
-  background: #090c15;
-  color-scheme: dark;
+  font-family: "Segoe UI", "Aptos", Arial, sans-serif;
+  color: #22231f;
+  background: #f3f2ed;
+  color-scheme: light;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --ink: #e8edfb;
-  --muted: #9ba8c0;
-  --primary: #8297ff;
-  --primary-hover: #9baaff;
-  --primary-outline: #596da9;
-  --primary-container: #1b2544;
-  --surface: #111726;
-  --surface-variant: #171f31;
-  --outline: #29344a;
-  --signal: #78dce2;
-  --violet: #a99aff;
+  --ink: #22231f;
+  --muted: #696a63;
+  --primary: #315d4c;
+  --primary-hover: #264b3c;
+  --primary-outline: #779184;
+  --primary-container: #e7ece7;
+  --surface: #fff;
+  --surface-variant: #eeede7;
+  --outline: #d9d8d1;
+  --signal: #315d4c;
+  --violet: #625e56;
+  --canvas: #f3f2ed;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-mono: "Cascadia Code", Consolas, "Courier New", monospace;
 }
 
 * {
@@ -29,9 +32,7 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background:
-    radial-gradient(ellipse at 50% -20%, rgb(74 83 170 / 20%), transparent 58%),
-    #090c15;
+  background: var(--canvas);
 }
 
 button,
@@ -40,6 +41,6 @@ input {
 }
 
 ::selection {
-  background: #354675;
-  color: #f2f4ff;
+  background: #d9e3dc;
+  color: #1d2b24;
 }
