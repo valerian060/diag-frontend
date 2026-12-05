@@ -144,10 +144,19 @@ export default function App() {
   const [isUploading, setIsUploading] = useState(false);
   const [serviceStatus, setServiceStatus] = useState('checking');
   const imagePreviewUrls = useRef(new Set());
+  const composerInput = useRef(null);
 
   useEffect(() => {
     window.localStorage.setItem('fieldnote-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    const input = composerInput.current;
+    if (!input) return;
+
+    input.style.height = 'auto';
+    input.style.height = `${Math.min(input.scrollHeight, 140)}px`;
+  }, [inputText]);
 
   useEffect(() => {
     let isActive = true;
@@ -600,12 +609,18 @@ export default function App() {
                     disabled={isUploading}
                   />
                 </label>
-                <input
-                  type="text"
+                <textarea
+                  ref={composerInput}
+                  rows={1}
                   placeholder="Describe what you noticed…"
                   value={inputText}
                   onChange={(event) => setInputText(event.target.value)}
-                  onKeyDown={(event) => event.key === 'Enter' && handleSend()}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                      event.preventDefault();
+                      handleSend();
+                    }
+                  }}
                   disabled={isUploading}
                   aria-label="Describe the issue"
                 />

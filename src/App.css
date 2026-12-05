@@ -862,9 +862,13 @@
   box-shadow: 0 0 0 3px rgb(51 82 135 / 10%);
 }
 
-.composer > input[type="text"] {
+.composer > textarea {
   min-width: 0;
   flex: 1;
+  min-height: 38px;
+  max-height: 140px;
+  overflow-y: auto;
+  resize: none;
   padding: 9px 3px;
   border: 0;
   outline: 0;
@@ -872,9 +876,10 @@
   color: var(--ink);
   font: inherit;
   font-size: 13px;
+  line-height: 1.55;
 }
 
-.composer > input[type="text"]::placeholder {
+.composer > textarea::placeholder {
   color: #818998;
 }
 
@@ -1123,6 +1128,16 @@ a:focus-visible {
   }
 
   .header-right .new-session-button {
+    width: 38px;
+    justify-content: center;
+    padding: 0 !important;
+  }
+
+  .header-right .text-button[aria-label="All systems"] span {
+    display: none;
+  }
+
+  .header-right .text-button[aria-label="All systems"] {
     width: 38px;
     justify-content: center;
     padding: 0 !important;
