@@ -1,5 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
+import diagnosticWiki from './diagnostic-system-wiki.md?raw';
+
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
+).replace(/\/+$/, '');
+
+function createSessionId() {
+  if (typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
 
 const DOMAINS = [
   {
@@ -90,14 +107,51 @@ function BackIcon() {
   );
 }
 
+function NewSessionIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
 export default function App() {
   const [hasEntered, setHasEntered] = useState(false);
+  const [showWiki, setShowWiki] = useState(false);
+  const [sessionId, setSessionId] = useState(createSessionId);
   const [activeDomain, setActiveDomain] = useState(null);
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [serviceStatus, setServiceStatus] = useState('checking');
   const imagePreviewUrls = useRef(new Set());
+
+  useEffect(() => {
+    let isActive = true;
+    const controller = new AbortController();
+
+    const checkServiceHealth = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/health`, { signal: controller.signal });
+        const health = await response.json();
+        if (isActive) {
+          setServiceStatus(response.ok && health.status === 'ok' ? 'available' : 'degraded');
+        }
+      } catch {
+        if (isActive) setServiceStatus('unavailable');
+      }
+    };
+
+    checkServiceHealth();
+    const intervalId = window.setInterval(checkServiceHealth, 30000);
+
+    return () => {
+      isActive = false;
+      controller.abort();
+      window.clearInterval(intervalId);
+    };
+  }, []);
 
   useEffect(() => () => {
     imagePreviewUrls.current.forEach((url) => URL.revokeObjectURL(url));
@@ -138,13 +192,13 @@ export default function App() {
     const payload = new FormData();
     payload.append('query', currentInput);
     payload.append('domain', activeDomain);
-    payload.append('uuid', 'user-session-001');
+    payload.append('uuid', sessionId);
     if (attachment) {
       payload.append('image', attachment.file);
     }
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/api/query', {
+      const response = await fetch(`${API_BASE_URL}/api/query`, {
         method: 'POST',
         body: payload,
       });
@@ -196,6 +250,18 @@ export default function App() {
     setHasEntered(false);
   };
 
+  const handleNewSession = () => {
+    setSessionId(createSessionId());
+    setHasEntered(false);
+    setShowWiki(false);
+    setActiveDomain(null);
+    setMessages([]);
+    setInputText('');
+    setSelectedFile(null);
+    imagePreviewUrls.current.forEach((url) => URL.revokeObjectURL(url));
+    imagePreviewUrls.current.clear();
+  };
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -204,6 +270,7 @@ export default function App() {
           href="#home"
           onClick={(event) => {
             event.preventDefault();
+            setShowWiki(false);
             setHasEntered(false);
             setActiveDomain(null);
             setMessages([]);
@@ -216,17 +283,60 @@ export default function App() {
         </a>
         <div className="header-right">
           <span className="header-caption">Guided troubleshooting</span>
-          {(hasEntered || isChatView) && (
-            <button className="text-button" type="button" onClick={handleBack}>
+          <span
+            className={`service-status service-status-${serviceStatus}`}
+            role="status"
+            aria-live="polite"
+          >
+            <span className="service-status-dot" />
+            {serviceStatus === 'checking' && 'Checking service'}
+            {serviceStatus === 'available' && 'Service available'}
+            {serviceStatus === 'degraded' && 'Service degraded'}
+            {serviceStatus === 'unavailable' && 'Service unavailable'}
+          </span>
+          <button
+            className="text-button new-session-button"
+            type="button"
+            onClick={handleNewSession}
+            disabled={isUploading}
+            aria-label="Start a new diagnostic session"
+            title={isUploading ? 'Wait for the current response to finish' : 'Start a new diagnostic session'}
+          >
+            <NewSessionIcon />
+            <span>New session</span>
+          </button>
+          {!showWiki && (
+            <button
+              className="text-button"
+              type="button"
+              onClick={() => setShowWiki(true)}
+            >
+              <span>How it works</span>
+            </button>
+          )}
+          {(showWiki || hasEntered || isChatView) && (
+            <button
+              className="text-button"
+              type="button"
+              onClick={showWiki ? () => setShowWiki(false) : handleBack}
+              aria-label={isChatView && !showWiki ? 'All systems' : undefined}
+            >
               <BackIcon />
-              <span>{isChatView ? 'All systems' : 'Home'}</span>
+              <span>{showWiki ? 'Back to app' : isChatView ? 'All systems' : 'Home'}</span>
             </button>
           )}
         </div>
       </header>
 
-      <main className="page-main">
-        {!hasEntered ? (
+      <main className={`page-main${showWiki ? ' page-main-wiki' : ''}`}>
+        {showWiki ? (
+          <article className="wiki-page">
+            <p className="eyebrow"><span className="eyebrow-dot" /> Fieldnote guide</p>
+            <div className="wiki-content">
+              <ReactMarkdown>{diagnosticWiki}</ReactMarkdown>
+            </div>
+          </article>
+        ) : !hasEntered ? (
           <section className="intro-layout" aria-labelledby="intro-title">
             <div className="intro-copy">
               <p className="eyebrow"><span className="eyebrow-dot" /> A practical place to start</p>

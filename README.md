@@ -1,16 +1,51 @@
-# React + Vite
+# Fieldnote
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Fieldnote is a guided diagnostic frontend for water purifiers, computer
+hardware, and vehicles. It sends each conversation to the LangGraph backend
+using a unique session ID so checkpointed conversation memory is isolated.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```sh
+npm install
+npm run dev
+```
 
-## React Compiler
+By default, the app calls the backend at `http://127.0.0.1:8000`. To use another
+backend, set `VITE_API_BASE_URL` before starting or building the app. See
+[`.env.example`](./.env.example).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Deploy to Vercel
 
-## Expanding the ESLint configuration
+Import this repository into Vercel as a Vite project. Vercel detects the
+standard Vite build settings (`npm run build`, output directory `dist`).
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Add `VITE_API_BASE_URL` in the Vercel project's environment variables and set
+it to the public HTTPS origin of the deployed FastAPI backend, for example
+`https://api.example.com`. Set it for each Vercel environment you use and
+redeploy after changing it. The backend must allow requests from the deployed
+frontend origin.
+
+Do not put backend API keys or other secrets in `VITE_*` variables; Vite embeds
+those values in the public frontend bundle.
+
+## Diagnostic sessions
+
+A new UUID is generated in the browser each time the app loads. The same UUID
+is sent as the backend's `uuid` field for every turn in that session, which
+keeps LangGraph checkpoint memory separate between page loads and users. Use
+**New session** in the header to generate another UUID and clear the current
+conversation. The button is disabled while a response is streaming.
+
+Unique IDs prevent users from sharing a LangGraph thread, but the backend
+currently uses `InMemorySaver`: checkpoints are process-local and are lost when
+that backend process restarts. If the backend is scaled across multiple
+instances, use a shared persistent checkpointer so requests for one thread
+reach the same conversation history.
+
+## Checks
+
+```sh
+npm run lint
+npm run build
+```
