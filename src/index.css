@@ -1,21 +1,24 @@
 :root {
   font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: #202a39;
-  background: #f7f8fa;
+  color: #e8edfb;
+  background: #090c15;
+  color-scheme: dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --ink: #202a39;
-  --muted: #687384;
-  --primary: #365b91;
-  --primary-hover: #294b7c;
-  --primary-outline: #91a8cb;
-  --primary-container: #e8eef7;
-  --surface: #fff;
-  --surface-variant: #f2f4f7;
-  --outline: #e2e6ec;
+  --ink: #e8edfb;
+  --muted: #9ba8c0;
+  --primary: #8297ff;
+  --primary-hover: #9baaff;
+  --primary-outline: #596da9;
+  --primary-container: #1b2544;
+  --surface: #111726;
+  --surface-variant: #171f31;
+  --outline: #29344a;
+  --signal: #78dce2;
+  --violet: #a99aff;
 }
 
 * {
@@ -26,6 +29,9 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  background:
+    radial-gradient(ellipse at 50% -20%, rgb(74 83 170 / 20%), transparent 58%),
+    #090c15;
 }
 
 button,
@@ -34,6 +40,6 @@ input {
 }
 
 ::selection {
-  background: #d7e2f2;
-  color: #202a39;
+  background: #354675;
+  color: #f2f4ff;
 }

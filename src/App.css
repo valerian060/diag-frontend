@@ -142,6 +142,153 @@
   padding: 46px 0 72px;
 }
 
+.page-main-about {
+  width: min(1000px, calc(100% - 48px));
+  align-items: flex-start;
+  padding: 58px 0 72px;
+}
+
+.about-page {
+  width: 100%;
+}
+
+.about-hero {
+  max-width: 790px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.about-hero .eyebrow {
+  justify-content: center;
+}
+
+.about-hero h1 {
+  margin: 21px 0 16px;
+  color: var(--ink);
+  font-size: clamp(38px, 5.5vw, 62px);
+  font-weight: 620;
+  letter-spacing: -0.06em;
+  line-height: 1.06;
+}
+
+.about-lede {
+  max-width: 620px;
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.knowledge-flow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 35px 0 0;
+  padding: 17px 20px;
+  border: 1px solid var(--outline);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 4px 16px rgb(29 44 66 / 4%);
+}
+
+.knowledge-flow span {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.knowledge-flow svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.about-principles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 40px;
+}
+
+.about-principle {
+  min-height: 220px;
+  padding: 23px 21px;
+  border: 1px solid var(--outline);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.principle-number {
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.about-principle h2 {
+  margin: 17px 0 9px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.about-principle p,
+.approach-note > p:not(.approach-quote) {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.approach-note {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.9fr) auto;
+  align-items: center;
+  gap: 25px;
+  margin-top: 18px;
+  padding: 25px;
+  border-radius: 12px;
+  background: var(--surface-variant);
+}
+
+.approach-quote {
+  margin: 0;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.45;
+}
+
+.approach-note .primary-button {
+  min-height: 44px;
+  gap: 8px;
+  padding: 0 15px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.footer-link {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.footer-link:hover {
+  text-decoration: underline;
+}
+
 .wiki-page {
   width: 100%;
 }
@@ -862,6 +1009,22 @@ a:focus-visible {
 }
 
 @media (max-width: 760px) {
+  .header-caption {
+    display: none;
+  }
+
+  .header-right {
+    gap: 8px;
+  }
+
+  .header-right .text-button {
+    padding: 0 9px;
+  }
+
+  .header-right .team-page-button {
+    display: none;
+  }
+
   .page-main {
     width: min(100% - 36px, 560px);
     padding: 40px 0;
@@ -870,6 +1033,37 @@ a:focus-visible {
   .page-main-wiki {
     width: min(100% - 32px, 560px);
     padding: 30px 0 48px;
+  }
+
+  .page-main-about {
+    width: min(100% - 36px, 620px);
+    padding: 38px 0 48px;
+  }
+
+  .about-principles {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .about-principle {
+    min-height: 0;
+    padding: 20px;
+  }
+
+  .about-principle h2 {
+    margin-top: 11px;
+  }
+
+  .approach-note {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 21px;
+  }
+
+  .approach-note .primary-button {
+    justify-self: start;
+    margin-top: 4px;
   }
 
   .wiki-content {
@@ -914,6 +1108,27 @@ a:focus-visible {
   }
 }
 
+@media (max-width: 560px) {
+  .service-status {
+    font-size: 0;
+  }
+
+  .service-status-dot {
+    width: 8px;
+    height: 8px;
+  }
+
+  .new-session-button span {
+    display: none;
+  }
+
+  .header-right .new-session-button {
+    width: 38px;
+    justify-content: center;
+    padding: 0 !important;
+  }
+}
+
 @media (max-width: 480px) {
   .app-header {
     min-height: 64px;
@@ -938,7 +1153,8 @@ a:focus-visible {
   }
 
   .new-session-button span,
-  .header-right .text-button[aria-label="All systems"] span {
+  .header-right .text-button[aria-label="All systems"] span,
+  .team-page-button {
     display: none;
   }
 
@@ -968,8 +1184,45 @@ a:focus-visible {
   }
 
   .app-footer {
+    min-height: 55px;
+    flex-wrap: wrap;
+    row-gap: 4px;
     padding: 0 18px;
     font-size: 10px;
+  }
+
+  .app-footer span:nth-child(2) {
+    flex-basis: 100%;
+    order: 3;
+    padding-bottom: 8px;
+  }
+
+  .app-footer .footer-link {
+    margin-left: auto;
+  }
+
+  .knowledge-flow {
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 27px;
+    padding: 15px 12px;
+  }
+
+  .knowledge-flow span {
+    font-size: 10px;
+  }
+
+  .knowledge-flow svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .about-hero h1 {
+    font-size: clamp(36px, 10vw, 48px);
+  }
+
+  .about-lede {
+    font-size: 14px;
   }
 
   .chat-section {
@@ -993,5 +1246,379 @@ a:focus-visible {
 
   .composer-wrap {
     padding: 11px 12px 9px;
+  }
+}
+
+.app-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.app-shell::before {
+  position: fixed;
+  z-index: -1;
+  inset: -7%;
+  background-image:
+    radial-gradient(ellipse at 18% 18%, rgb(91 85 194 / 16%), transparent 34%),
+    radial-gradient(ellipse at 82% 72%, rgb(48 121 163 / 11%), transparent 36%);
+  animation: sky-drift 46s ease-in-out infinite alternate;
+  content: "";
+  opacity: 0.42;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.app-shell::after {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 21px 31px, rgb(205 216 255 / 60%) 0.7px, transparent 1.1px),
+    radial-gradient(circle at 75px 93px, rgb(120 220 226 / 42%) 0.8px, transparent 1.2px),
+    radial-gradient(circle at 143px 35px, rgb(237 237 255 / 70%) 1px, transparent 2px);
+  background-position: 0 0, 41px 63px, 0 0;
+  background-size: 120px 120px, 196px 196px, 280px 280px;
+  animation: star-drift 32s linear infinite;
+  content: "";
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+@keyframes sky-drift {
+  from {
+    transform: translate3d(-2.2%, 1.2%, 0) scale(1.02);
+  }
+  to {
+    transform: translate3d(2.2%, -1.2%, 0) scale(1.04);
+  }
+}
+
+@keyframes star-drift {
+  to {
+    background-position: 120px -120px, -155px 259px, 280px -280px;
+  }
+}
+
+.app-header,
+.app-footer {
+  border-color: rgb(132 150 194 / 16%);
+  background: rgb(9 12 21 / 78%);
+}
+
+.app-header {
+  position: relative;
+  z-index: 2;
+  backdrop-filter: blur(14px);
+}
+
+.app-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.brand-mark {
+  background: linear-gradient(145deg, #25345d, #22203e);
+  color: var(--signal);
+  box-shadow: inset 0 0 18px rgb(120 220 226 / 9%);
+}
+
+.eyebrow {
+  color: var(--signal);
+}
+
+.eyebrow-dot,
+.service-status-available .service-status-dot {
+  box-shadow: 0 0 11px rgb(120 220 226 / 65%);
+}
+
+.service-status-available .service-status-dot {
+  background: var(--signal);
+}
+
+.service-status-degraded .service-status-dot,
+.service-status-unavailable .service-status-dot {
+  background: #ff9a86;
+  box-shadow: 0 0 10px rgb(255 154 134 / 45%);
+}
+
+.text-button {
+  border-color: var(--outline);
+  background: rgb(19 26 42 / 84%);
+  color: #c4ceff;
+}
+
+.text-button:hover {
+  border-color: rgb(130 151 255 / 58%);
+  background: #1b2544;
+}
+
+.page-main {
+  position: relative;
+}
+
+.intro-layout {
+  position: relative;
+}
+
+.intro-copy::before {
+  position: absolute;
+  z-index: -1;
+  top: -105px;
+  left: -125px;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(107 94 214 / 17%), transparent 70%);
+  content: "";
+  pointer-events: none;
+}
+
+.intro-copy h1,
+.section-heading h1,
+.about-hero h1 {
+  background: linear-gradient(112deg, #f1f3ff 18%, #d2d3ff 65%, #a8e8ed);
+  background-clip: text;
+  color: transparent;
+  -webkit-background-clip: text;
+}
+
+.primary-button,
+.send-button {
+  background: linear-gradient(120deg, #667fe8, #806fe0);
+  box-shadow: 0 5px 22px rgb(107 118 226 / 20%);
+}
+
+.primary-button:hover,
+.send-button:hover:not(:disabled) {
+  background: linear-gradient(120deg, #7d94f5, #9786ef);
+  box-shadow: 0 7px 26px rgb(107 118 226 / 30%);
+}
+
+.workflow-card,
+.wiki-content,
+.about-principle,
+.knowledge-flow,
+.domain-card,
+.chat-section {
+  border-color: rgb(132 150 194 / 20%);
+  background:
+    linear-gradient(145deg, rgb(20 28 46 / 96%), rgb(14 19 32 / 96%));
+  box-shadow:
+    0 18px 55px rgb(0 0 0 / 24%),
+    inset 0 1px rgb(255 255 255 / 3%);
+}
+
+.workflow-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.workflow-card::after {
+  position: absolute;
+  top: -90px;
+  right: -80px;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(126 112 226 / 13%), transparent 70%);
+  content: "";
+  pointer-events: none;
+}
+
+.step-number,
+.workflow-steps li:not(:last-child)::after {
+  border-color: rgb(132 150 194 / 22%);
+  background-color: var(--surface);
+}
+
+.workflow-footnote {
+  background: rgb(120 220 226 / 7%);
+  color: #aab8cf;
+}
+
+.domain-card {
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    background-color 180ms ease;
+}
+
+.domain-card:hover {
+  border-color: rgb(120 220 226 / 45%);
+  background:
+    linear-gradient(145deg, rgb(25 36 59 / 98%), rgb(16 24 40 / 98%));
+  box-shadow: 0 12px 36px rgb(0 0 0 / 28%), 0 0 24px rgb(120 220 226 / 6%);
+}
+
+.domain-icon {
+  background: linear-gradient(145deg, #25345d, #22203e);
+  color: #aab6ff;
+}
+
+.knowledge-flow {
+  background-color: var(--surface);
+}
+
+.approach-note {
+  border: 1px solid rgb(132 150 194 / 16%);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgb(110 95 205 / 11%), transparent 48%),
+    var(--surface-variant);
+}
+
+.principle-number {
+  color: var(--signal);
+}
+
+.wiki-content pre {
+  border-color: var(--outline);
+  background: #0c111d;
+}
+
+.conversation {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(76 82 155 / 8%), transparent 55%),
+    #0b101a;
+}
+
+.message-bubble {
+  border-color: rgb(132 150 194 / 17%);
+  background: #151d2d;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+}
+
+.message-user .message-bubble {
+  border-color: rgb(130 151 255 / 18%);
+  background: #202a4b;
+}
+
+.message-image {
+  border-color: rgb(210 220 255 / 14%);
+}
+
+.composer-wrap {
+  border-color: rgb(132 150 194 / 16%);
+  background: #101624;
+}
+
+.composer {
+  border-color: #303b54;
+  background: #0c121f;
+}
+
+.composer:focus-within {
+  border-color: var(--primary-outline);
+  box-shadow: 0 0 0 3px rgb(130 151 255 / 15%);
+}
+
+.send-button:disabled {
+  background: #242d40;
+  color: #74809a;
+}
+
+.file-chip {
+  border-color: var(--outline);
+  background: #1a2233;
+}
+
+.file-chip img {
+  border: 1px solid rgb(210 220 255 / 12%);
+}
+
+.file-chip button:hover {
+  background: #273148;
+}
+
+.footer-link {
+  color: var(--signal);
+}
+
+.ember-easter-egg {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.ember-trigger {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgb(215 221 255 / 14%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 42%, rgb(155 148 255 / 14%), transparent 52%),
+    #0c101c;
+  color: #fff;
+  cursor: pointer;
+  box-shadow:
+    0 0 20px rgb(143 135 255 / 10%),
+    inset 0 0 12px rgb(0 0 0 / 80%);
+}
+
+.ember-trigger:hover,
+.ember-trigger[aria-expanded="true"] {
+  border-color: rgb(224 227 255 / 38%);
+  box-shadow: 0 0 22px rgb(211 213 255 / 22%), inset 0 0 12px #080a10;
+}
+
+.ember-icon {
+  width: 17px;
+  height: 17px;
+  overflow: visible;
+  animation: ember-flicker 4s steps(1, end) infinite;
+}
+
+.ember-outer {
+  fill: #f7f6ff;
+  filter: drop-shadow(0 0 3px rgb(235 235 255 / 82%));
+}
+
+.ember-core {
+  fill: #9389ec;
+  opacity: 0.85;
+}
+
+.ember-note {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 11px);
+  width: min(250px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border: 1px solid rgb(215 221 255 / 17%);
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 100% 100%, rgb(123 104 211 / 13%), transparent 65%),
+    #0b0e18;
+  color: #e6e5f4;
+  font-size: 12px;
+  line-height: 1.55;
+  box-shadow: 0 12px 35px rgb(0 0 0 / 55%), 0 0 24px rgb(159 150 255 / 9%);
+}
+
+@keyframes ember-flicker {
+  0%, 12%, 20%, 48%, 54%, 100% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  14%, 52% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  18%, 56% {
+    opacity: 0.78;
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -118,6 +118,8 @@ function NewSessionIcon() {
 export default function App() {
   const [hasEntered, setHasEntered] = useState(false);
   const [showWiki, setShowWiki] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
+  const [showEasterEgg, setShowEasterEgg] = useState(false);
   const [sessionId, setSessionId] = useState(createSessionId);
   const [activeDomain, setActiveDomain] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -254,6 +256,7 @@ export default function App() {
     setSessionId(createSessionId());
     setHasEntered(false);
     setShowWiki(false);
+    setShowAbout(false);
     setActiveDomain(null);
     setMessages([]);
     setInputText('');
@@ -271,6 +274,7 @@ export default function App() {
           onClick={(event) => {
             event.preventDefault();
             setShowWiki(false);
+            setShowAbout(false);
             setHasEntered(false);
             setActiveDomain(null);
             setMessages([]);
@@ -305,7 +309,7 @@ export default function App() {
             <NewSessionIcon />
             <span>New session</span>
           </button>
-          {!showWiki && (
+          {!showWiki && !showAbout && (
             <button
               className="text-button"
               type="button"
@@ -314,27 +318,111 @@ export default function App() {
               <span>How it works</span>
             </button>
           )}
-          {(showWiki || hasEntered || isChatView) && (
+          {!showWiki && !showAbout && (
+            <button
+              className="text-button team-page-button"
+              type="button"
+              onClick={() => setShowAbout(true)}
+            >
+              <span>For teams</span>
+            </button>
+          )}
+          {(showWiki || showAbout || hasEntered || isChatView) && (
             <button
               className="text-button"
               type="button"
-              onClick={showWiki ? () => setShowWiki(false) : handleBack}
-              aria-label={isChatView && !showWiki ? 'All systems' : undefined}
+              onClick={showWiki || showAbout
+                ? () => {
+                    setShowWiki(false);
+                    setShowAbout(false);
+                  }
+                : handleBack}
+              aria-label={isChatView && !showWiki && !showAbout ? 'All systems' : undefined}
             >
               <BackIcon />
-              <span>{showWiki ? 'Back to app' : isChatView ? 'All systems' : 'Home'}</span>
+              <span>{showWiki || showAbout ? 'Back to app' : isChatView ? 'All systems' : 'Home'}</span>
             </button>
           )}
         </div>
       </header>
 
-      <main className={`page-main${showWiki ? ' page-main-wiki' : ''}`}>
+      <main className={`page-main${showWiki ? ' page-main-wiki' : ''}${showAbout ? ' page-main-about' : ''}`}>
         {showWiki ? (
           <article className="wiki-page">
             <p className="eyebrow"><span className="eyebrow-dot" /> Fieldnote guide</p>
             <div className="wiki-content">
               <ReactMarkdown>{diagnosticWiki}</ReactMarkdown>
             </div>
+          </article>
+        ) : showAbout ? (
+          <article className="about-page">
+            <section className="about-hero" aria-labelledby="about-title">
+              <p className="eyebrow"><span className="eyebrow-dot" /> A platform for practical expertise</p>
+              <h1 id="about-title">Bring the manuals. Build a new domain, not a new product.</h1>
+              <p className="about-lede">
+                The idea: turn an organization&apos;s technical knowledge into guided,
+                searchable troubleshooting—without starting the whole stack from scratch.
+              </p>
+              <div className="knowledge-flow" aria-label="Proposed knowledge flow">
+                <span>Manuals &amp; schematics</span>
+                <ArrowIcon />
+                <span>Domain knowledge</span>
+                <ArrowIcon />
+                <span>Guided checks</span>
+              </div>
+            </section>
+
+            <section className="about-principles" aria-label="What makes this approach useful">
+              <div className="about-principle">
+                <span className="principle-number">01</span>
+                <h2>Start with what teams know</h2>
+                <p>
+                  A future ingestion pipeline could extract and index manuals,
+                  service guides, and schematics, then keep references scoped to
+                  their domain. People bring the expertise; the platform handles
+                  the repeatable plumbing.
+                </p>
+              </div>
+              <div className="about-principle">
+                <span className="principle-number">02</span>
+                <h2>Make the workflow dependable</h2>
+                <p>
+                  Use explicit tools for routing, retrieval, and structured checks.
+                  Let models interpret symptoms and explain results. The workflow
+                  stays inspectable; the model&apos;s judgment is still probabilistic.
+                </p>
+              </div>
+              <div className="about-principle">
+                <span className="principle-number">03</span>
+                <h2>Share infrastructure thoughtfully</h2>
+                <p>
+                  A multitenant service could avoid duplicating deployments and
+                  improve resource use. Isolated customer data and access controls
+                  are essential, and any cost benefit needs to be measured.
+                </p>
+              </div>
+            </section>
+
+            <aside className="approach-note">
+              <p className="approach-quote">“Use an agent where judgment helps. Use tools where repeatability matters.”</p>
+              <p>
+                This prototype is a starting point, not a finished promise.
+                Automated ingestion, production multitenancy, and lighter models
+                for individual workflow steps are possibilities to test against
+                accuracy, latency, and cost.
+              </p>
+              <button
+                className="primary-button"
+                type="button"
+                onClick={() => {
+                  setShowAbout(false);
+                  setHasEntered(true);
+                }}
+              >
+                Explore the prototype
+                <ArrowIcon />
+              </button>
+            </aside>
           </article>
         ) : !hasEntered ? (
           <section className="intro-layout" aria-labelledby="intro-title">
@@ -509,6 +597,42 @@ export default function App() {
       <footer className="app-footer">
         <span>Fieldnote</span>
         <span>Practical guidance, one step at a time.</span>
+        <button
+          className="footer-link"
+          type="button"
+          onClick={() => {
+            setShowWiki(false);
+            setShowAbout(true);
+          }}
+        >
+          For teams
+        </button>
+        <div className="ember-easter-egg">
+          <button
+            className="ember-trigger"
+            type="button"
+            aria-label="Reveal the hidden ember"
+            aria-expanded={showEasterEgg}
+            aria-controls="ember-note"
+            onClick={() => setShowEasterEgg((visible) => !visible)}
+          >
+            <svg className="ember-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                className="ember-outer"
+                d="M13.2 2.8c1.1 4.1-2.2 5.5-3.2 7.3-.5-1.5-.4-2.7.1-4.1C7.2 8.5 5 11.4 5 14.7a7 7 0 0 0 14 0c0-4.5-2.3-7.5-5.8-11.9Z"
+              />
+              <path
+                className="ember-core"
+                d="M12.4 12.1c.4 1.6-1.1 2.3-1.3 3.4-.7-.5-.8-1.1-.6-1.8-1.3 1.1-1.8 2.2-1.8 3.2a3.3 3.3 0 0 0 6.6 0c0-1.8-.9-3.1-2.9-4.8Z"
+              />
+            </svg>
+          </button>
+          {showEasterEgg && (
+            <span className="ember-note" id="ember-note" role="status">
+              A solitary white flame dwindles in the dark.
+            </span>
+          )}
+        </div>
       </footer>
     </div>
   );
