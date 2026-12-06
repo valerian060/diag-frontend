@@ -1672,7 +1672,8 @@ a:focus-visible {
 
   .new-session-button span,
   .header-right .text-button[aria-label="All systems"] span,
-  .team-page-button {
+  .team-page-button,
+  .how-it-works-button {
     display: none;
   }
 
@@ -2209,10 +2210,132 @@ a:focus-visible {
   box-shadow: none;
 }
 
+.service-status-waking .service-status-dot {
+  background: #c28a36;
+  animation: service-status-pulse 1.2s ease-in-out infinite;
+}
+
 .service-status-degraded .service-status-dot,
 .service-status-unavailable .service-status-dot {
   background: #ae583d;
   box-shadow: none;
+}
+
+.service-wake-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--outline);
+  border-radius: 10px;
+  background: var(--primary-container);
+  color: var(--ink);
+}
+
+.service-wake-card-timeout {
+  background: var(--surface-variant);
+}
+
+.service-wake-icon {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1.5px solid var(--primary);
+  border-radius: 50%;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.service-wake-card:not(.service-wake-card-timeout) .service-wake-icon {
+  border-color: transparent;
+}
+
+.service-wake-icon > span {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: service-wake-spin 800ms linear infinite;
+}
+
+.service-wake-copy {
+  min-width: 0;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.service-wake-copy strong {
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.service-wake-copy > span {
+  color: var(--muted);
+}
+
+.service-wake-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 7px;
+}
+
+.service-wake-actions button {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--outline);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--primary);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.service-wake-actions .service-wake-retry {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--surface);
+}
+
+.service-wake-actions button:hover {
+  border-color: var(--primary-outline);
+}
+
+@keyframes service-wake-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes service-status-pulse {
+  50% { opacity: 0.4; }
+}
+
+@media (max-width: 480px) {
+  .service-wake-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 0 10px;
+    padding: 11px;
+  }
+
+  .service-wake-copy {
+    flex-basis: calc(100% - 32px);
+  }
+
+  .service-wake-actions {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
 }
 
 .eyebrow,
@@ -2646,6 +2769,11 @@ a:focus-visible {
   .app-shell::before,
   .app-shell::after {
     display: none;
+    animation: none;
+  }
+
+  .service-wake-icon > span,
+  .service-status-waking .service-status-dot {
     animation: none;
   }
 }

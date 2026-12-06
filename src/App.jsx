@@ -14,11 +14,30 @@ import {
   createPipelineState,
   finishPipeline,
 } from './pipeline.js';
+import { waitForService } from './service.js';
 import { readErrorMessage, readSseStream } from './sse.js';
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
 ).replace(/\/+$/, '');
+const HEALTH_REQUEST_TIMEOUT_MS = 10_000;
+
+async function checkBackendHealth(remainingMs) {
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(
+    () => controller.abort(),
+    Math.min(HEALTH_REQUEST_TIMEOUT_MS, remainingMs),
+  );
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/health`, { signal: controller.signal });
+    if (!response.ok) return false;
+    const health = await response.json();
+    return health.status === 'ok';
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+}
 
 async function executeDiagnosticQuery(payload, onUpdate) {
   let pipeline = createPipelineState(performance.now());
@@ -232,8 +251,11 @@ export default function App() {
   const [isUploading, setIsUploading] = useState(false);
   const [pipelineNow, setPipelineNow] = useState(0);
   const [serviceStatus, setServiceStatus] = useState('checking');
+  const [wakeStatus, setWakeStatus] = useState('idle');
   const imagePreviewUrls = useRef(new Set());
   const composerInput = useRef(null);
+  const wakeInProgress = useRef(false);
+  const pendingQuery = useRef(null);
 
   useEffect(() => {
     window.localStorage.setItem('fieldnote-theme', theme);
@@ -268,21 +290,18 @@ export default function App() {
       try {
         const response = await fetch(`${API_BASE_URL}/health`, { signal: controller.signal });
         const health = await response.json();
-        if (isActive) {
+        if (isActive && !wakeInProgress.current) {
           setServiceStatus(response.ok && health.status === 'ok' ? 'available' : 'degraded');
         }
       } catch {
-        if (isActive) setServiceStatus('unavailable');
+        if (isActive && !wakeInProgress.current) setServiceStatus('unavailable');
       }
     };
 
     checkServiceHealth();
-    const intervalId = window.setInterval(checkServiceHealth, 30000);
-
     return () => {
       isActive = false;
       controller.abort();
-      window.clearInterval(intervalId);
     };
   }, []);
 
@@ -304,51 +323,84 @@ export default function App() {
     ]);
   };
 
-  const sendQuery = async ({ query, displayContent, attachment }) => {
-    setMessages((previous) => [
-      ...previous,
-      {
-        role: 'user',
-        content: displayContent ?? query,
-        imageUrl: attachment?.previewUrl,
-        imageName: attachment?.file.name,
-      },
-      {
-        role: 'assistant',
-        content: '',
-        tasks: [],
-        checklistSubmitted: false,
-        pipeline: createPipelineState(),
-      },
-    ]);
+  const sendQuery = async (request) => {
+    if (wakeInProgress.current) return false;
+
+    const { query, displayContent, attachment, onConnected } = request;
+    wakeInProgress.current = true;
+    pendingQuery.current = request;
     setIsUploading(true);
-
-    const payload = new FormData();
-    payload.append('query', query);
-    payload.append('domain', activeDomain);
-    payload.append('uuid', sessionId);
-    if (attachment) {
-      payload.append('image', attachment.file);
-    }
-
-    const updateActiveAssistantMessage = ({ content, tasks, pipeline }) => {
-      setMessages((previous) => {
-        const updated = [...previous];
-        updated[updated.length - 1] = {
-          ...updated[updated.length - 1],
-          content,
-          tasks,
-          pipeline,
-        };
-        return updated;
-      });
-    };
+    setWakeStatus('waking');
+    setServiceStatus('waking');
 
     try {
+      const isReady = await waitForService(checkBackendHealth);
+      if (!isReady) {
+        setWakeStatus('timeout');
+        setServiceStatus('unavailable');
+        return false;
+      }
+
+      pendingQuery.current = null;
+      setWakeStatus('idle');
+      setServiceStatus('available');
+      onConnected?.();
+
+      setMessages((previous) => [
+        ...previous,
+        {
+          role: 'user',
+          content: displayContent ?? query,
+          imageUrl: attachment?.previewUrl,
+          imageName: attachment?.file.name,
+        },
+        {
+          role: 'assistant',
+          content: '',
+          tasks: [],
+          checklistSubmitted: false,
+          pipeline: createPipelineState(),
+        },
+      ]);
+
+      const payload = new FormData();
+      payload.append('query', query);
+      payload.append('domain', activeDomain);
+      payload.append('uuid', sessionId);
+      if (attachment) {
+        payload.append('image', attachment.file);
+      }
+
+      const updateActiveAssistantMessage = ({ content, tasks, pipeline }) => {
+        setMessages((previous) => {
+          const updated = [...previous];
+          updated[updated.length - 1] = {
+            ...updated[updated.length - 1],
+            content,
+            tasks,
+            pipeline,
+          };
+          return updated;
+        });
+      };
+
       await executeDiagnosticQuery(payload, updateActiveAssistantMessage);
+      return true;
     } finally {
+      wakeInProgress.current = false;
       setIsUploading(false);
     }
+  };
+
+  const handleRetryWake = () => {
+    if (pendingQuery.current) {
+      void sendQuery(pendingQuery.current);
+    }
+  };
+
+  const handleEditWakeQuery = () => {
+    pendingQuery.current = null;
+    setWakeStatus('idle');
   };
 
   const handleSend = async () => {
@@ -356,9 +408,15 @@ export default function App() {
     if ((!currentInput && !selectedFile) || isUploading) return;
 
     const attachment = selectedFile;
-    setInputText('');
-    setSelectedFile(null);
-    await sendQuery({ query: currentInput, displayContent: currentInput, attachment });
+    await sendQuery({
+      query: currentInput,
+      displayContent: currentInput,
+      attachment,
+      onConnected: () => {
+        setInputText('');
+        setSelectedFile(null);
+      },
+    });
   };
 
   const handleChecklistSubmit = async (messageIndex, tasks, answers) => {
@@ -369,14 +427,19 @@ export default function App() {
     if (!query) return;
 
     const attachment = selectedFile;
-    setSelectedFile(null);
-    setMessages((previous) => previous.map((message, index) => (
-      index === messageIndex
-        ? { ...message, checklistSubmitted: true, submittedAnswers: { ...answers } }
-        : message
-    )));
-
-    await sendQuery({ query, displayContent, attachment });
+    await sendQuery({
+      query,
+      displayContent,
+      attachment,
+      onConnected: () => {
+        setSelectedFile(null);
+        setMessages((previous) => previous.map((message, index) => (
+          index === messageIndex
+            ? { ...message, checklistSubmitted: true, submittedAnswers: { ...answers } }
+            : message
+        )));
+      },
+    });
   };
 
   const handleBack = () => {
@@ -435,6 +498,7 @@ export default function App() {
             {serviceStatus === 'available' && 'Service available'}
             {serviceStatus === 'degraded' && 'Service degraded'}
             {serviceStatus === 'unavailable' && 'Service unavailable'}
+            {serviceStatus === 'waking' && 'Waking service'}
           </span>
           <button
             className="text-button theme-toggle"
@@ -459,7 +523,7 @@ export default function App() {
           </button>
           {!showWiki && !showAbout && (
             <button
-              className="text-button"
+              className="text-button how-it-works-button"
               type="button"
               onClick={() => setShowWiki(true)}
             >
@@ -712,7 +776,7 @@ export default function App() {
                           tasks={message.tasks}
                           isSubmitted={Boolean(message.checklistSubmitted)}
                           submittedAnswers={message.submittedAnswers}
-                          isUploading={isUploading}
+                          isUploading={isUploading || wakeStatus === 'timeout'}
                           onSubmit={(answers) => handleChecklistSubmit(index, message.tasks, answers)}
                         />
                       )}
@@ -720,7 +784,9 @@ export default function App() {
                   )}
                 </div>
               ))}
-              {isUploading && !messages.some((message) => message.pipeline?.isStreaming) && (
+              {isUploading
+                && wakeStatus === 'idle'
+                && !messages.some((message) => message.pipeline?.isStreaming) && (
                 <div className="message-row">
                   <BrandMark />
                   <div className="message-bubble loading-message">
@@ -731,6 +797,40 @@ export default function App() {
               )}
             </div>
 
+            {wakeStatus !== 'idle' && (
+              <div
+                className={`service-wake-card${wakeStatus === 'timeout' ? ' service-wake-card-timeout' : ''}`}
+                role={wakeStatus === 'timeout' ? 'alert' : 'status'}
+                aria-live={wakeStatus === 'timeout' ? 'assertive' : 'polite'}
+              >
+                <span className="service-wake-icon" aria-hidden="true">
+                  {wakeStatus === 'waking' ? <span /> : '!'}
+                </span>
+                <div className="service-wake-copy">
+                  <strong>
+                    {wakeStatus === 'waking'
+                      ? 'Waking up the diagnostic service…'
+                      : 'The service is taking longer than expected.'}
+                  </strong>
+                  <span>
+                    {wakeStatus === 'waking'
+                      ? 'The backend may be starting from sleep. We’ll send your question when it’s ready.'
+                      : 'Your question and attachment are still here. Try again, or edit your question.'}
+                  </span>
+                </div>
+                {wakeStatus === 'timeout' && (
+                  <div className="service-wake-actions">
+                    <button type="button" className="service-wake-retry" onClick={handleRetryWake}>
+                      Try again
+                    </button>
+                    <button type="button" className="service-wake-edit" onClick={handleEditWakeQuery}>
+                      Edit question
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
             <div className="composer-wrap">
               {selectedFile && (
                 <div className="file-chip">
@@ -739,7 +839,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setSelectedFile(null)}
-                    disabled={isUploading}
+                    disabled={isUploading || wakeStatus === 'timeout'}
                     aria-label="Remove attached image"
                   >
                     ×
@@ -761,7 +861,7 @@ export default function App() {
                       imagePreviewUrls.current.add(previewUrl);
                       setSelectedFile({ file, previewUrl });
                     }}
-                    disabled={isUploading}
+                    disabled={isUploading || wakeStatus === 'timeout'}
                   />
                 </label>
                 <textarea
@@ -776,14 +876,14 @@ export default function App() {
                       handleSend();
                     }
                   }}
-                  disabled={isUploading}
+                  disabled={isUploading || wakeStatus === 'timeout'}
                   aria-label="Describe the issue"
                 />
                 <button
                   className="send-button"
                   type="button"
                   onClick={handleSend}
-                  disabled={isUploading || (!inputText.trim() && !selectedFile)}
+                  disabled={isUploading || wakeStatus === 'timeout' || (!inputText.trim() && !selectedFile)}
                   aria-label="Send message"
                 >
                   <SendIcon />
