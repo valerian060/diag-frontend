@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
+import ChecklistCard from './ChecklistCard.jsx';
+import {
+  formatChecklistDisplay,
+  formatChecklistSubmission,
+  normalizeTasks,
+} from './checklist.js';
 import diagnosticWiki from './diagnostic-system-wiki.md?raw';
 import { readErrorMessage, readSseStream } from './sse.js';
 
@@ -203,26 +209,20 @@ export default function App() {
     ]);
   };
 
-  const handleSend = async () => {
-    const currentInput = inputText.trim();
-    if ((!currentInput && !selectedFile) || isUploading) return;
-
-    const attachment = selectedFile;
+  const sendQuery = async ({ query, displayContent, attachment }) => {
     setMessages((previous) => [
       ...previous,
       {
         role: 'user',
-        content: currentInput,
+        content: displayContent ?? query,
         imageUrl: attachment?.previewUrl,
         imageName: attachment?.file.name,
       },
     ]);
-    setInputText('');
-    setSelectedFile(null);
     setIsUploading(true);
 
     const payload = new FormData();
-    payload.append('query', currentInput);
+    payload.append('query', query);
     payload.append('domain', activeDomain);
     payload.append('uuid', sessionId);
     if (attachment) {
@@ -230,12 +230,16 @@ export default function App() {
     }
 
     let accumulatedContent = '';
+    let accumulatedTasks = [];
     let assistantMessageAdded = false;
 
-    const upsertAssistantMessage = (content) => {
+    const upsertAssistantMessage = ({ content, tasks }) => {
       if (!assistantMessageAdded) {
         assistantMessageAdded = true;
-        setMessages((previous) => [...previous, { role: 'assistant', content }]);
+        setMessages((previous) => [
+          ...previous,
+          { role: 'assistant', content, tasks, checklistSubmitted: false },
+        ]);
         return;
       }
 
@@ -244,6 +248,7 @@ export default function App() {
         updated[updated.length - 1] = {
           ...updated[updated.length - 1],
           content,
+          tasks,
         };
         return updated;
       });
@@ -266,30 +271,66 @@ export default function App() {
       await readSseStream(response.body, (data) => {
         if (data.type === 'token' && typeof data.content === 'string') {
           accumulatedContent += data.content;
-          upsertAssistantMessage(accumulatedContent);
+          upsertAssistantMessage({ content: accumulatedContent, tasks: accumulatedTasks });
+        } else if (data.type === 'tasks' && Array.isArray(data.tasks)) {
+          const validTasks = normalizeTasks(data.tasks);
+          if (validTasks.length > 0) {
+            accumulatedTasks = validTasks;
+            upsertAssistantMessage({ content: accumulatedContent, tasks: accumulatedTasks });
+          }
         } else if (data.type === 'error') {
           throw new Error(data.content || data.message || 'Unable to process this request.');
         }
       });
 
-      if (!accumulatedContent.trim()) {
-        upsertAssistantMessage(
-          'No response was received. Please try again or add a short description of the issue.',
-        );
+      if (!accumulatedContent.trim() && accumulatedTasks.length === 0) {
+        upsertAssistantMessage({
+          content: 'No response was received. Please try again or add a short description of the issue.',
+          tasks: [],
+        });
       }
     } catch (error) {
       console.error(error);
       const errorMessage = error instanceof Error && error.message
         ? error.message
         : 'Something went wrong while contacting the diagnostic service.';
-      upsertAssistantMessage(
-        accumulatedContent.trim()
+      upsertAssistantMessage({
+        content: accumulatedContent.trim()
           ? `${accumulatedContent}\n\n_Error: ${errorMessage}_`
           : `Sorry, I couldn't complete that request: ${errorMessage}`,
-      );
+        tasks: accumulatedTasks,
+      });
     } finally {
       setIsUploading(false);
     }
+  };
+
+  const handleSend = async () => {
+    const currentInput = inputText.trim();
+    if ((!currentInput && !selectedFile) || isUploading) return;
+
+    const attachment = selectedFile;
+    setInputText('');
+    setSelectedFile(null);
+    await sendQuery({ query: currentInput, displayContent: currentInput, attachment });
+  };
+
+  const handleChecklistSubmit = async (messageIndex, tasks, answers) => {
+    if (isUploading) return;
+
+    const query = formatChecklistSubmission(tasks, answers);
+    const displayContent = formatChecklistDisplay(tasks, answers);
+    if (!query) return;
+
+    const attachment = selectedFile;
+    setSelectedFile(null);
+    setMessages((previous) => previous.map((message, index) => (
+      index === messageIndex
+        ? { ...message, checklistSubmitted: true, submittedAnswers: { ...answers } }
+        : message
+    )));
+
+    await sendQuery({ query, displayContent, attachment });
   };
 
   const handleBack = () => {
@@ -575,16 +616,42 @@ export default function App() {
               {messages.map((message, index) => (
                 <div className={`message-row ${message.role === 'user' ? 'message-user' : ''}`} key={index}>
                   {message.role !== 'user' && <BrandMark />}
-                  <div className="message-bubble">
-                    {message.content && <ReactMarkdown>{message.content}</ReactMarkdown>}
-                    {message.imageUrl && (
-                      <img
-                        className="message-image"
-                        src={message.imageUrl}
-                        alt={`Attached image: ${message.imageName}`}
-                      />
-                    )}
-                  </div>
+                  {message.role === 'user' ? (
+                    <div className="message-bubble">
+                      {message.content && <ReactMarkdown>{message.content}</ReactMarkdown>}
+                      {message.imageUrl && (
+                        <img
+                          className="message-image"
+                          src={message.imageUrl}
+                          alt={`Attached image: ${message.imageName}`}
+                        />
+                      )}
+                    </div>
+                  ) : (
+                    <div className="assistant-message-stack">
+                      {(message.content || message.imageUrl) && (
+                        <div className="message-bubble">
+                          {message.content && <ReactMarkdown>{message.content}</ReactMarkdown>}
+                          {message.imageUrl && (
+                            <img
+                              className="message-image"
+                              src={message.imageUrl}
+                              alt={`Attached image: ${message.imageName}`}
+                            />
+                          )}
+                        </div>
+                      )}
+                      {Array.isArray(message.tasks) && message.tasks.length > 0 && (
+                        <ChecklistCard
+                          tasks={message.tasks}
+                          isSubmitted={Boolean(message.checklistSubmitted)}
+                          submittedAnswers={message.submittedAnswers}
+                          isUploading={isUploading}
+                          onSubmit={(answers) => handleChecklistSubmit(index, message.tasks, answers)}
+                        />
+                      )}
+                    </div>
+                  )}
                 </div>
               ))}
               {isUploading && (
