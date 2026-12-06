@@ -1,17 +1,94 @@
 import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import ChecklistCard from './ChecklistCard.jsx';
+import PipelineProgress from './PipelineProgress.jsx';
 import {
   formatChecklistDisplay,
   formatChecklistSubmission,
   normalizeTasks,
 } from './checklist.js';
 import diagnosticWiki from './diagnostic-system-wiki.md?raw';
+import {
+  advancePipelineStage,
+  createPipelineState,
+  finishPipeline,
+} from './pipeline.js';
 import { readErrorMessage, readSseStream } from './sse.js';
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
 ).replace(/\/+$/, '');
+
+async function executeDiagnosticQuery(payload, onUpdate) {
+  let pipeline = createPipelineState(performance.now());
+  let accumulatedContent = '';
+  let accumulatedTasks = [];
+
+  onUpdate({ content: accumulatedContent, tasks: accumulatedTasks, pipeline });
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/query`, {
+      method: 'POST',
+      body: payload,
+    });
+
+    if (!response.ok) {
+      throw new Error(await readErrorMessage(response));
+    }
+
+    if (!response.body) {
+      throw new Error('Streaming response body is unavailable.');
+    }
+
+    await readSseStream(response.body, (data) => {
+      if (data.type === 'status' && typeof data.node === 'string') {
+        pipeline = advancePipelineStage(
+          pipeline,
+          { node: data.node, label: data.label },
+          performance.now(),
+        );
+        onUpdate({ content: accumulatedContent, tasks: accumulatedTasks, pipeline });
+      } else if (data.type === 'token' && typeof data.content === 'string') {
+        accumulatedContent += data.content;
+        onUpdate({ content: accumulatedContent, tasks: accumulatedTasks, pipeline });
+      } else if (data.type === 'tasks' && Array.isArray(data.tasks)) {
+        const validTasks = normalizeTasks(data.tasks);
+        if (validTasks.length > 0) {
+          accumulatedTasks = validTasks;
+          onUpdate({ content: accumulatedContent, tasks: accumulatedTasks, pipeline });
+        }
+      } else if (data.type === 'done') {
+        pipeline = finishPipeline(pipeline, performance.now());
+        onUpdate({ content: accumulatedContent, tasks: accumulatedTasks, pipeline });
+      } else if (data.type === 'error') {
+        throw new Error(data.content || data.message || 'Unable to process this request.');
+      }
+    });
+
+    if (pipeline.isStreaming) {
+      pipeline = finishPipeline(pipeline, performance.now());
+    }
+
+    const finalContent = !accumulatedContent.trim() && accumulatedTasks.length === 0
+      ? 'No response was received. Please try again or add a short description of the issue.'
+      : accumulatedContent;
+
+    onUpdate({ content: finalContent, tasks: accumulatedTasks, pipeline });
+  } catch (error) {
+    console.error(error);
+    pipeline = finishPipeline(pipeline, performance.now());
+    const errorMessage = error instanceof Error && error.message
+      ? error.message
+      : 'Something went wrong while contacting the diagnostic service.';
+    onUpdate({
+      content: accumulatedContent.trim()
+        ? `${accumulatedContent}\n\n_Error: ${errorMessage}_`
+        : `Sorry, I couldn't complete that request: ${errorMessage}`,
+      tasks: accumulatedTasks,
+      pipeline,
+    });
+  }
+}
 
 function createSessionId() {
   if (typeof crypto.randomUUID === 'function') {
@@ -149,6 +226,7 @@ export default function App() {
   const [inputText, setInputText] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [pipelineNow, setPipelineNow] = useState(0);
   const [serviceStatus, setServiceStatus] = useState('checking');
   const imagePreviewUrls = useRef(new Set());
   const composerInput = useRef(null);
@@ -156,6 +234,19 @@ export default function App() {
   useEffect(() => {
     window.localStorage.setItem('fieldnote-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    if (!isUploading) return undefined;
+
+    const tick = () => setPipelineNow(performance.now());
+    const initialId = window.setTimeout(tick, 0);
+    const intervalId = window.setInterval(tick, 100);
+
+    return () => {
+      window.clearTimeout(initialId);
+      window.clearInterval(intervalId);
+    };
+  }, [isUploading]);
 
   useEffect(() => {
     const input = composerInput.current;
@@ -218,6 +309,13 @@ export default function App() {
         imageUrl: attachment?.previewUrl,
         imageName: attachment?.file.name,
       },
+      {
+        role: 'assistant',
+        content: '',
+        tasks: [],
+        checklistSubmitted: false,
+        pipeline: createPipelineState(),
+      },
     ]);
     setIsUploading(true);
 
@@ -229,77 +327,21 @@ export default function App() {
       payload.append('image', attachment.file);
     }
 
-    let accumulatedContent = '';
-    let accumulatedTasks = [];
-    let assistantMessageAdded = false;
-
-    const upsertAssistantMessage = ({ content, tasks }) => {
-      if (!assistantMessageAdded) {
-        assistantMessageAdded = true;
-        setMessages((previous) => [
-          ...previous,
-          { role: 'assistant', content, tasks, checklistSubmitted: false },
-        ]);
-        return;
-      }
-
+    const updateActiveAssistantMessage = ({ content, tasks, pipeline }) => {
       setMessages((previous) => {
         const updated = [...previous];
         updated[updated.length - 1] = {
           ...updated[updated.length - 1],
           content,
           tasks,
+          pipeline,
         };
         return updated;
       });
     };
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/query`, {
-        method: 'POST',
-        body: payload,
-      });
-
-      if (!response.ok) {
-        throw new Error(await readErrorMessage(response));
-      }
-
-      if (!response.body) {
-        throw new Error('Streaming response body is unavailable.');
-      }
-
-      await readSseStream(response.body, (data) => {
-        if (data.type === 'token' && typeof data.content === 'string') {
-          accumulatedContent += data.content;
-          upsertAssistantMessage({ content: accumulatedContent, tasks: accumulatedTasks });
-        } else if (data.type === 'tasks' && Array.isArray(data.tasks)) {
-          const validTasks = normalizeTasks(data.tasks);
-          if (validTasks.length > 0) {
-            accumulatedTasks = validTasks;
-            upsertAssistantMessage({ content: accumulatedContent, tasks: accumulatedTasks });
-          }
-        } else if (data.type === 'error') {
-          throw new Error(data.content || data.message || 'Unable to process this request.');
-        }
-      });
-
-      if (!accumulatedContent.trim() && accumulatedTasks.length === 0) {
-        upsertAssistantMessage({
-          content: 'No response was received. Please try again or add a short description of the issue.',
-          tasks: [],
-        });
-      }
-    } catch (error) {
-      console.error(error);
-      const errorMessage = error instanceof Error && error.message
-        ? error.message
-        : 'Something went wrong while contacting the diagnostic service.';
-      upsertAssistantMessage({
-        content: accumulatedContent.trim()
-          ? `${accumulatedContent}\n\n_Error: ${errorMessage}_`
-          : `Sorry, I couldn't complete that request: ${errorMessage}`,
-        tasks: accumulatedTasks,
-      });
+      await executeDiagnosticQuery(payload, updateActiveAssistantMessage);
     } finally {
       setIsUploading(false);
     }
@@ -629,6 +671,9 @@ export default function App() {
                     </div>
                   ) : (
                     <div className="assistant-message-stack">
+                      {message.pipeline && (
+                        <PipelineProgress pipeline={message.pipeline} now={pipelineNow} />
+                      )}
                       {(message.content || message.imageUrl) && (
                         <div className="message-bubble">
                           {message.content && <ReactMarkdown>{message.content}</ReactMarkdown>}
@@ -654,7 +699,7 @@ export default function App() {
                   )}
                 </div>
               ))}
-              {isUploading && (
+              {isUploading && !messages.some((message) => message.pipeline?.isStreaming) && (
                 <div className="message-row">
                   <BrandMark />
                   <div className="message-bubble loading-message">
