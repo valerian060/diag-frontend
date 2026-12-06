@@ -128,7 +128,10 @@ function BrandMark() {
   return (
     <span className="brand-mark" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none">
-        <path d="M14.4 6.1a5 5 0 0 0-6.5 6.5L3.7 16.8a2.1 2.1 0 0 0 3 3l4.2-4.2a5 5 0 0 0 6.5-6.5l-3.1 3.1-3.3-3.3 3.4-2.8Z" />
+        <rect className="brand-mark-frame" x="3" y="3" width="18" height="18" rx="4" />
+        <path className="brand-mark-route" d="M7 15h3.5l3-6H17" />
+        <circle className="brand-mark-node" cx="7" cy="15" r="1.75" />
+        <circle className="brand-mark-accent" cx="17" cy="9" r="2" />
       </svg>
     </span>
   );

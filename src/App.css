@@ -40,10 +40,23 @@
 .brand-mark svg {
   width: 19px;
   height: 19px;
+}
+
+.brand-mark-frame,
+.brand-mark-route {
+  fill: none;
   stroke: currentColor;
-  stroke-width: 1.65;
+  stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.brand-mark-node {
+  fill: currentColor;
+}
+
+.brand-mark-accent {
+  fill: #10b981;
 }
 
 .header-right {
