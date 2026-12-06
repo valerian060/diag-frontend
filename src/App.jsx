@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import ChecklistCard from './ChecklistCard.jsx';
+import LandingSimulation from './LandingSimulation.jsx';
 import PipelineProgress from './PipelineProgress.jsx';
 import {
   formatChecklistDisplay,
@@ -501,59 +502,65 @@ export default function App() {
         ) : showAbout ? (
           <article className="about-page">
             <section className="about-hero" aria-labelledby="about-title">
-              <p className="eyebrow"><span className="eyebrow-dot" /> A platform for practical expertise</p>
-              <h1 id="about-title">Bring the manuals. Build a new domain, not a new product.</h1>
+              <p className="eyebrow"><span className="eyebrow-dot" /> Build your own way</p>
+              <h1 id="about-title">Deterministic at the core. Flexible in how you connect.</h1>
               <p className="about-lede">
-                The idea: turn an organization&apos;s technical knowledge into guided,
-                searchable troubleshooting—without starting the whole stack from scratch.
+                The middle ground is where reliability lives. Pair fast deterministic tools with
+                selective model judgment—and soon, plug them into your own stack via our MCP server and API.
               </p>
-              <div className="knowledge-flow" aria-label="Proposed knowledge flow">
-                <span>Manuals &amp; schematics</span>
+              <div className="knowledge-flow" aria-label="Modular diagnostic pipeline">
+                <span>CNN pre-check</span>
                 <ArrowIcon />
-                <span>Domain knowledge</span>
+                <span>Automated KB</span>
                 <ArrowIcon />
-                <span>Guided checks</span>
+                <span>VLM if needed</span>
+                <ArrowIcon />
+                <span>MCP &amp; API</span>
               </div>
             </section>
 
-            <section className="about-principles" aria-label="What makes this approach useful">
+            <section className="about-principles about-principles-4" aria-label="Platform capabilities">
               <div className="about-principle">
-                <span className="principle-number">01</span>
-                <h2>Start with what teams know</h2>
+                <span className="principle-number">01 · VISION COST</span>
+                <h2>Add a CNN in front</h2>
                 <p>
-                  A future ingestion pipeline could extract and index manuals,
-                  service guides, and schematics, then keep references scoped to
-                  their domain. People bring the expertise; the platform handles
-                  the repeatable plumbing.
+                  Drop in a lightweight classifier for initial component identification.
+                  Resolve obvious parts locally and cut VLM token costs before escalation.
                 </p>
               </div>
               <div className="about-principle">
-                <span className="principle-number">02</span>
-                <h2>Make the workflow dependable</h2>
+                <span className="principle-number">02 · KNOWLEDGE BASE</span>
+                <h2>Automated ingestion</h2>
                 <p>
-                  Use explicit tools for routing, retrieval, and structured checks.
-                  Let models interpret symptoms and explain results. The workflow
-                  stays inspectable; the model&apos;s judgment is still probabilistic.
+                  Feed in manuals, schematics, and service guides to build a dedicated,
+                  domain-scoped troubleshooter for your customers—without manual prompt tuning.
                 </p>
               </div>
               <div className="about-principle">
-                <span className="principle-number">03</span>
-                <h2>Share infrastructure thoughtfully</h2>
+                <span className="principle-number">03 · ESCALATION</span>
+                <h2>VLM only when needed</h2>
                 <p>
-                  A multitenant service could avoid duplicating deployments and
-                  improve resource use. Isolated customer data and access controls
-                  are essential, and any cost benefit needs to be measured.
+                  When a photo is ambiguous or confidence is low, escalate cleanly to a VLM.
+                  Every step stays visible in the live pipeline timeline.
+                </p>
+              </div>
+              <div className="about-principle">
+                <span className="principle-number">04 · COMING SOON</span>
+                <h2>MCP &amp; API access</h2>
+                <p>
+                  Interact your own way: expose diagnostic tools over MCP to your own agents,
+                  or stream <code className="inline-code">status</code>, <code className="inline-code">token</code>,
+                  and <code className="inline-code">tasks</code> events via REST/SSE API.
                 </p>
               </div>
             </section>
 
             <aside className="approach-note">
-              <p className="approach-quote">“Use an agent where judgment helps. Use tools where repeatability matters.”</p>
+              <p className="approach-quote">“Build deterministic tools where repeatability matters. Use models where judgment helps.”</p>
               <p>
-                This prototype is a starting point, not a finished promise.
-                Automated ingestion, production multitenancy, and lighter models
-                for individual workflow steps are possibilities to test against
-                accuracy, latency, and cost.
+                MCP tool endpoints and public REST/SSE API keys are coming soon.
+                Until then, you can test the full deterministic + VLM escalation workflow
+                live in the troubleshooter.
               </p>
               <button
                 className="primary-button"
@@ -563,59 +570,70 @@ export default function App() {
                   setHasEntered(true);
                 }}
               >
-                Explore the prototype
+                Try the troubleshooter
                 <ArrowIcon />
               </button>
             </aside>
           </article>
         ) : !hasEntered ? (
-          <section className="intro-layout" aria-labelledby="intro-title">
-            <div className="intro-copy">
-              <p className="eyebrow"><span className="eyebrow-dot" /> A practical place to start</p>
-              <h1 id="intro-title">Understand the issue. Find your next step.</h1>
-              <p className="intro-description">
-                Work through common problems with clear, guided checks for water
-                purifiers, computers, and vehicles.
-              </p>
-              <button
-                className="primary-button intro-button"
-                type="button"
-                onClick={() => setHasEntered(true)}
-              >
-                Start a diagnosis
-                <ArrowIcon />
-              </button>
-              <p className="intro-note">No setup needed. Choose a system to begin.</p>
-            </div>
-
-            <aside className="workflow-card" aria-label="How it works">
-              <div className="workflow-heading">
-                <span className="workflow-icon"><BrandMark /></span>
-                <div>
-                  <p className="workflow-overline">A simple process</p>
-                  <h2>Start with what you know</h2>
+          <div className="landing-stack">
+            <section className="intro-layout" aria-labelledby="intro-title">
+              <div className="intro-copy">
+                <p className="eyebrow"><span className="eyebrow-dot" /> Deterministic tools · Guided judgment</p>
+                <h1 id="intro-title">Not another LLM wrapper. Built to be deterministic.</h1>
+                <p className="intro-description">
+                  We could be lazy and hand you an agent with a system prompt. Instead, we build
+                  maintainable, deterministic tools—from fast CNN component checks and automated
+                  knowledge bases to VLM escalation only when needed.
+                </p>
+                <div className="intro-actions">
+                  <button
+                    className="primary-button intro-button"
+                    type="button"
+                    onClick={() => setHasEntered(true)}
+                  >
+                    Start a diagnosis
+                    <ArrowIcon />
+                  </button>
+                  <button
+                    className="secondary-button intro-button"
+                    type="button"
+                    onClick={() => setShowAbout(true)}
+                  >
+                    <span>Build your own (MCP &amp; API)</span>
+                  </button>
                 </div>
+                <p className="intro-note">
+                  Use our UI or bring your own tools—MCP server and API coming soon.
+                </p>
               </div>
-              <ol className="workflow-steps">
-                <li>
-                  <span className="step-number">1</span>
-                  <div><strong>Choose a system</strong><span>Pick the equipment you need help with.</span></div>
-                </li>
-                <li>
-                  <span className="step-number">2</span>
-                  <div><strong>Describe the symptoms</strong><span>Add a photo if it helps show the problem.</span></div>
-                </li>
-                <li>
-                  <span className="step-number">3</span>
-                  <div><strong>Review practical checks</strong><span>Work through the next steps at your pace.</span></div>
-                </li>
-              </ol>
-              <div className="workflow-footnote">
-                <span className="info-icon" aria-hidden="true">i</span>
-                <span>For safety-critical problems, contact a qualified professional.</span>
+
+              <LandingSimulation onStartDiagnosis={() => setHasEntered(true)} />
+            </section>
+
+            <section className="landing-steps" aria-label="How the pipeline works">
+              <div className="landing-step">
+                <span className="principle-number">01</span>
+                <h2>CNN first, tokens saved</h2>
+                <p>A lightweight classifier identifies common components locally before any expensive vision model runs.</p>
               </div>
-            </aside>
-          </section>
+              <div className="landing-step">
+                <span className="principle-number">02</span>
+                <h2>Automated knowledge base</h2>
+                <p>Manuals and service guides are indexed into scoped retrieval—giving your customers a dedicated troubleshooter.</p>
+              </div>
+              <div className="landing-step">
+                <span className="principle-number">03</span>
+                <h2>Structured checklists</h2>
+                <p>Clear Yes/No and reading checks keep troubleshooting deterministic, inspectable, and easy to follow.</p>
+              </div>
+              <div className="landing-step">
+                <span className="principle-number">04</span>
+                <h2>VLM escalation if needed</h2>
+                <p>Only when confidence is low or the symptom is unclear does the pipeline escalate to vision-language reasoning.</p>
+              </div>
+            </section>
+          </div>
         ) : !isChatView ? (
           <section className="systems-section" aria-labelledby="systems-title">
             <div className="section-heading">
